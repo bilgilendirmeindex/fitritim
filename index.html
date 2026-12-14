@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="tr" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitRitim - Kişisel Sağlık & Spor</title>
+    <meta name="application-name" content="FitRitim">
+    <meta name="apple-mobile-web-app-title" content="FitRitim">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#059669">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='55%25' stop-color='%230d9488'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Cpath d='M18 65 H36 L46 38 L58 84 L70 48 L80 65 H102' fill='none' stroke='%23ffffff' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='96' cy='40' r='7' fill='%23fde047'/%3E%3C/svg%3E">
+    <link id="dynamic-favicon" rel="alternate icon" type="image/png">
+    <link id="dynamic-apple-icon" rel="apple-touch-icon">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+        .water-wave {
+            transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .stat-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        /* Tüm tarih, sayı, metin ve seçim kutularını standart ölçüye sabitle */
+        .std-field {
+            height: 40px !important;
+            min-height: 40px !important;
+            max-height: 40px !important;
+            line-height: 1.25rem;
+            box-sizing: border-box;
+        }
+        input[type="date"].std-field {
+            -webkit-appearance: none;
+            appearance: none;
+            display: flex;
+            align-items: center;
+        }
+        input[type="date"].std-field::-webkit-date-and-time-value {
+            text-align: left;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Bildirim (Toast) Kutusu -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Üst Menü (Header) -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl shadow-lg shadow-emerald-500/25 shrink-0 overflow-hidden">
+                    <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="fitritimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#10b981"/>
+                                <stop offset="55%" stop-color="#0d9488"/>
+                                <stop offset="100%" stop-color="#0284c7"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="120" height="120" rx="28" fill="url(#fitritimGrad)"/>
+                        <circle cx="92" cy="28" r="24" fill="#ffffff" fill-opacity="0.12"/>
+                        <path d="M18 65 H36 L46 38 L58 84 L70 48 L80 65 H102" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="96" cy="40" r="6" fill="#fde047"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight leading-none flex items-center gap-1.5">
+                        FitRitim
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">App</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kişisel Sağlık & Motivasyon</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Su Bildirimi Hatırlatıcı Butonu -->
+                <button type="button" id="water-reminder-btn" onclick="toggleWaterReminder()" class="h-10 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-500/30 transition flex items-center gap-1.5 text-xs font-semibold shrink-0" title="Su İçme Hatırlatıcı Bildirimi">
+                    <i data-lucide="bell" id="water-bell-icon" class="w-4 h-4 shrink-0"></i>
+                    <span id="water-reminder-label" class="hidden md:inline">Su Bildirimi: Kapalı</span>
+                </button>
+
+                <!-- Hedef Ayarları Butonu -->
+                <button type="button" onclick="openGoalsModal()" class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 text-xs font-medium shrink-0" title="Hedefleri & Boyu Düzenle">
+                    <i data-lucide="target" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                    <span class="hidden sm:inline">Hedefler</span>
+                </button>
+
+                <!-- Veri Yedekle / Sıfırla Butonu -->
+                <button type="button" onclick="openDataModal()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center justify-center shrink-0" title="Veri Yönetimi">
+                    <i data-lucide="database" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Tema Değiştirici -->
+                <button type="button" id="theme-toggle" onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center justify-center shrink-0" title="Temayı Değiştir">
+                    <i data-lucide="moon" id="theme-icon-dark" class="w-4 h-4 hidden"></i>
+                    <i data-lucide="sun" id="theme-icon-light" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- 1. Motivasyon ve Özet Şeridi -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Günlük Motivasyon Kartı -->
+            <div class="lg:col-span-2 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white p-6 shadow-xl shadow-emerald-900/10 relative overflow-hidden flex flex-col justify-between">
+                <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+                <div class="absolute right-12 -bottom-10 w-32 h-32 rounded-full bg-emerald-300/10 blur-xl pointer-events-none"></div>
+                
+                <div class="flex items-start justify-between gap-4 relative z-10">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 backdrop-blur-sm text-emerald-50 mb-3">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Günün Motivasyonu
+                        </span>
+                        <blockquote id="motivation-quote" class="text-lg sm:text-xl font-semibold leading-snug">
+                            "Küçük adımlar, her gün tekrarlandığında büyük değişimlere dönüşür."
+                        </blockquote>
+                    </div>
+                    <button type="button" onclick="nextQuote()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition shrink-0" title="Yeni Söz Getir">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 relative z-10 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-amber-400/20 text-amber-200">
+                            <i data-lucide="flame" class="w-4 h-4"></i>
+                        </span>
+                        <span>Aktif Seri: <strong id="streak-days" class="font-bold text-amber-200">1</strong> Gün</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-yellow-400/20 text-yellow-200">
+                            <i data-lucide="zap" class="w-4 h-4"></i>
+                        </span>
+                        <span>Seviye <strong id="user-level" class="font-bold text-yellow-200">1</strong> (<span id="user-xp">0</span> XP)</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-emerald-100">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                        <span id="today-date-display">Bugün</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Genel Başarı Skoru & Rozetler Kartı -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Haftalık Hedef Skoru</span>
+                        <span id="overall-score-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">%0</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-700" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Kazanılan Rozetler -->
+                <div class="mt-4">
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2.5 flex items-center justify-between">
+                        <span>Başarı Rozetlerin</span>
+                        <span class="text-[11px] text-slate-400"><span id="unlocked-badges-count">0</span>/4 Açıldı</span>
+                    </p>
+                    <div class="grid grid-cols-4 gap-2" id="badges-grid">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Su Takibi ve Haftalık Yürüyüş Takibi -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- SU TAKİBİ KARTI (5 Kolon) -->
+            <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm stat-card flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="droplets" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <h2 class="font-bold text-base">Günlük Su Takibi</h2>
+                                    <span id="water-profile-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300">110.0 kg / 2.03 m</span>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Hedef: <span id="water-goal-text" class="font-semibold text-slate-700 dark:text-slate-200">4.00</span> L (<span id="water-glass-goal">17</span> bardak)</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="sendTestWaterNotification()" class="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 px-2 py-1 rounded-lg transition" title="Örnek Su Bildirimi Gönder">
+                                Test
+                            </button>
+                            <button type="button" onclick="resetTodayWater()" class="text-xs text-slate-400 hover:text-rose-500 transition p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" title="Bugünü Sıfırla">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Görsel Su Doluluk Göstergesi ve Bardaklar -->
+                    <div class="flex items-center gap-5 my-5">
+                        <!-- Dikey Su Şişesi / Kapsülü -->
+                        <div class="relative w-24 h-44 rounded-3xl border-4 border-blue-200 dark:border-blue-900/70 bg-blue-50/50 dark:bg-slate-800/80 overflow-hidden shrink-0 shadow-inner">
+                            <div id="water-fill-visual" class="water-wave absolute bottom-0 left-0 right-0 bg-gradient-to-t from-blue-600 via-blue-500 to-cyan-400" style="height: 0%"></div>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
+                                <span id="water-percent-label" class="text-xl font-extrabold text-slate-800 dark:text-white drop-shadow-sm">%0</span>
+                                <span class="text-[10px] font-medium text-slate-600 dark:text-slate-200">Tamamlandı</span>
+                            </div>
+                        </div>
+
+                        <!-- Sağ Bilgi & Bardak Dizilimi -->
+                        <div class="flex-1 space-y-3 min-w-0">
+                            <div>
+                                <div class="flex items-baseline gap-1.5">
+                                    <span id="water-current-liters" class="text-3xl font-extrabold text-blue-600 dark:text-blue-400">0.00</span>
+                                    <span class="text-sm font-medium text-slate-500">Litre içildi</span>
+                                </div>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                    Kalan miktar: <strong id="water-remaining-liters" class="text-slate-700 dark:text-slate-300">4.00 L</strong>
+                                </p>
+                            </div>
+
+                            <!-- Mini Bardak Görselleri -->
+                            <div id="water-glasses-visual" class="flex flex-wrap gap-1.5">
+                                <!-- JS ile bardaklar oluşturulacak -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hızlı Su Ekleme Butonları -->
+                <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" onclick="addWater(240)" class="min-h-[54px] py-2 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/10 dark:hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 font-semibold text-xs transition flex flex-col items-center justify-center gap-0.5 border border-blue-200/60 dark:border-blue-500/20">
+                        <span>+240 ml</span>
+                        <span class="text-[10px] font-normal opacity-75">Ofis Bardağı</span>
+                    </button>
+                    <button type="button" onclick="addWater(500)" class="min-h-[54px] py-2 px-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition flex flex-col items-center justify-center gap-0.5 shadow-md shadow-blue-500/20">
+                        <span>+500 ml</span>
+                        <span class="text-[10px] font-normal opacity-90">1 Şişe</span>
+                    </button>
+                    <button type="button" onclick="addWater(1000)" class="min-h-[54px] py-2 px-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 font-semibold text-xs transition flex flex-col items-center justify-center gap-0.5 border border-cyan-200/60 dark:border-cyan-500/20">
+                        <span>+1.0 L</span>
+                        <span class="text-[10px] font-normal opacity-75">Büyük Matara</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- HAFTALIK YÜRÜYÜŞ TAKİBİ KARTI (7 Kolon) -->
+            <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm stat-card flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="footprints" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-base">Haftalık Yürüyüş Takibi</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Günlük Hedef: <span id="walk-goal-text" class="font-semibold text-slate-700 dark:text-slate-200">5.0</span> km</p>
+                            </div>
+                        </div>
+
+                        <!-- Hafta Seçici & Özet -->
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 border border-slate-200/70 dark:border-slate-700/70">
+                                <button type="button" onclick="changeWalkWeek(-1)" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Önceki Hafta">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="resetToCurrentWeek()" id="walk-week-range-label" class="px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition" title="Bu Haftaya Dön">
+                                    Bu Hafta
+                                </button>
+                                <button type="button" onclick="changeWalkWeek(1)" class="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="Sonraki Hafta">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <div class="text-right pl-1">
+                                <div class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 leading-tight" id="weekly-walk-total">0.0 km</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400"><span id="weekly-steps-total">0</span> adım</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Haftanın 7 Günü Tarihli Çubuk Görünümü -->
+                    <div class="grid grid-cols-7 gap-1.5 sm:gap-3 my-4 pt-1" id="weekly-walk-bars">
+                        <!-- JS ile tarihli 7 gün oluşturulacak -->
+                    </div>
+
+                    <!-- Akıllı Rutin (17:30) ve Hafta Sonu Telafi Bilgi Şeridi -->
+                    <div id="walk-smart-banner" class="mb-4 p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
+                            <i data-lucide="clock" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+                            <span id="walk-routine-text" class="leading-relaxed">17:30 sonrası akşam yürüyüşü rutinin için hazır!</span>
+                        </div>
+                        <span id="walk-compensation-badge" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 self-start sm:self-auto">
+                            Haftalık Hedef: 35.0 km
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Yürüyüş Kaydı Ekleme Formu (Tarihli) -->
+                <form id="walk-form" class="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-4 min-w-0">
+                        <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 truncate">Tarih Seçin</label>
+                        <input type="date" id="walk-date-input" required class="std-field w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="sm:col-span-3 min-w-0">
+                        <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 truncate">Mesafe (km)</label>
+                        <input type="number" step="0.1" min="0.1" max="100" id="walk-km-input" placeholder="Örn: 4.5" required class="std-field w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="sm:col-span-3 min-w-0">
+                        <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 truncate">Adım (Opsiyonel)</label>
+                        <input type="number" step="100" min="0" max="100000" id="walk-steps-input" placeholder="Otomatik" class="std-field w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="sm:col-span-2 min-w-0">
+                        <button type="submit" class="std-field w-full px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1 shadow-sm shadow-emerald-500/20">
+                            <i data-lucide="plus" class="w-4 h-4 shrink-0"></i> Ekle
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. Egzersiz Türleri Takibi ve Kilo Takibi -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- EGZERSİZ TÜRLERİ TAKİBİ (6 Kolon) -->
+            <div class="lg:col-span-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm stat-card flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="watch" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-base">Apple Watch Egzersiz Günlüğü</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Toplam Süre: <strong id="total-exercise-mins" class="text-purple-600 dark:text-purple-400">0 dk</strong> • Aktif Kalori: <strong id="total-exercise-cals" class="text-rose-600 dark:text-rose-400">0 kcal</strong></p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openCustomExerciseModal()" class="text-xs font-medium text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 shrink-0">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Yeni Tür
+                    </button>
+                </div>
+
+                <!-- Egzersiz Ekleme Formu (Apple Watch Verileri) -->
+                <form id="exercise-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 items-end">
+                    <div class="sm:col-span-6 min-w-0">
+                        <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 truncate">Antrenman Türü</label>
+                        <select id="exercise-type-select" class="std-field w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <!-- JS ile doldurulacak -->
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3 min-w-0">
+                        <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 truncate">Süre (dk)</label>
+                        <input type="number" min="1" max="600" id="exercise-duration-input" placeholder="45" required class="std-field w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div class="sm:col-span-3 min-w-0">
+                        <label class="block text-[11px] font-medium text-rose-600 dark:text-rose-400 mb-1.5 truncate">Aktif Kalori (kcal)</label>
+                        <input type="number" min="1" max="5000" id="exercise-cal-input" placeholder="Örn: 420" required class="std-field w-full rounded-xl border border-rose-200 dark:border-rose-500/30 bg-white dark:bg-slate-800 px-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-rose-500">
+                    </div>
+                    <div class="sm:col-span-4 min-w-0">
+                        <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 truncate">Ort. Nabız (bpm)</label>
+                        <input type="number" min="40" max="230" id="exercise-hr-input" placeholder="Örn: 138" class="std-field w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div class="sm:col-span-4 min-w-0">
+                        <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 truncate">Tarih</label>
+                        <input type="date" id="exercise-date-input" required class="std-field w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div class="sm:col-span-4 min-w-0">
+                        <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 truncate">Not / Mesafe</label>
+                        <input type="text" id="exercise-note-input" placeholder="Örn: 5.2 km" class="std-field w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div class="sm:col-span-12 flex justify-end mt-1">
+                        <button type="submit" class="std-field w-full sm:w-auto px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm shadow-purple-500/20">
+                            <i data-lucide="watch" class="w-4 h-4 shrink-0"></i> Apple Watch Kaydını Ekle
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Kayıtlı Egzersizler Listesi -->
+                <div class="flex-1 overflow-y-auto max-h-64 space-y-2 pr-1" id="exercise-list">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+
+            <!-- KİLO TAKİBİ VE GRAFİK (6 Kolon) -->
+            <div class="lg:col-span-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm stat-card flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="scale" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-base">Kilo & Değişim Grafiği</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">
+                                    Güncel: <strong id="current-weight-display" class="text-slate-800 dark:text-slate-200">110.0 kg</strong> • 
+                                    Hedef: <strong id="target-weight-display" class="text-amber-600 dark:text-amber-400">98.0 kg</strong>
+                                </p>
+                            </div>
+                        </div>
+                        <div id="weight-diff-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                            Başlangıç: 110.0 kg
+                        </div>
+                    </div>
+
+                    <!-- Grafik Alanı -->
+                    <div class="relative h-52 w-full my-2">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Kilo Ekleme Formu -->
+                <form id="weight-form" class="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-4 min-w-0">
+                        <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 truncate">Güncel Kilo (kg)</label>
+                        <input type="number" step="0.1" min="20" max="300" id="weight-input" placeholder="Örn: 109.5" required class="std-field w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div class="sm:col-span-4 min-w-0">
+                        <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 truncate">Tarih</label>
+                        <input type="date" id="weight-date-input" required class="std-field w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div class="sm:col-span-4 min-w-0">
+                        <button type="submit" class="std-field w-full px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1 shadow-sm shadow-amber-500/20">
+                            <i data-lucide="trending-down" class="w-4 h-4 shrink-0"></i> Kilo Kaydet
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </section>
+
+        <!-- 3.5 Günlük Adım ve Egzersiz Çizgi Grafiği -->
+        <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm stat-card">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="line-chart" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-base">Günlük Adım & Egzersiz Trend Grafiği</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            Gün bazlı adım sayın ve Apple Watch antrenman yoğunluğun bir arada.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Dönem Seçici (Son 7 Gün / Son 14 Gün / Son 30 Gün) -->
+                <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+                    <button type="button" onclick="setActivityChartRange(7)" id="act-range-7" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm">
+                        Son 7 Gün
+                    </button>
+                    <button type="button" onclick="setActivityChartRange(14)" id="act-range-14" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        Son 14 Gün
+                    </button>
+                    <button type="button" onclick="setActivityChartRange(30)" id="act-range-30" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        Son 30 Gün
+                    </button>
+                </div>
+            </div>
+
+            <!-- Çizgi Grafik Alanı -->
+            <div class="relative h-64 w-full">
+                <canvas id="activityLineChart"></canvas>
+            </div>
+        </section>
+
+        <!-- 4. Mesafe Yolculuğu & Kilometre Taşları -->
+        <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-base">Toplam Mesafe Yolculuğun & Kilometre Taşları</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            Tüm zamanlar toplam yürüyüşün: <strong id="all-time-km-display" class="text-cyan-600 dark:text-cyan-400">0.0 km</strong> • Bir sonraki hedef: <strong id="next-milestone-name" class="text-slate-700 dark:text-slate-200">Boğaziçi Köprüsü (1.5 km)</strong>
+                        </p>
+                    </div>
+                </div>
+                <span id="milestone-remaining-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-500/20 shrink-0">
+                    Kalan: 1.5 km
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="milestones-grid">
+                <!-- JS ile kilometre taşları oluşturulacak -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="border-t border-slate-200/80 dark:border-slate-800 py-4 px-4 text-center text-xs text-slate-400">
+        Verileriniz tarayıcınızın yerel hafızasında (LocalStorage) güvenle saklanır.
+    </footer>
+
+    <!-- MODAL 1: Hedefler & Profil Modalı -->
+    <div id="goals-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="target" class="w-5 h-5 text-emerald-500"></i> Profil & Hedef Ayarları
+                </h3>
+                <button type="button" onclick="closeModal('goals-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="goals-form" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Boyunuz (Metre)</label>
+                        <input type="number" step="0.01" min="1.00" max="2.50" id="goal-height-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Hedef Kilo (kg)</label>
+                        <input type="number" step="0.1" min="20" max="300" id="goal-weight-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300">Günlük Su Hedefi (Litre)</label>
+                        <button type="button" onclick="autoCalculateWaterInModal()" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">
+                            <i data-lucide="calculator" class="w-3 h-3"></i> Kilo & Boya Göre Hesapla
+                        </button>
+                    </div>
+                    <input type="number" step="0.05" min="0.5" max="10" id="goal-water-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                    <p class="text-[11px] text-slate-400 mt-1">110 kg ve 2.03 m için önerilen miktar: <strong>4.00 Litre</strong></p>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Günlük Yürüyüş Hedefi (km)</label>
+                    <input type="number" step="0.5" min="0.5" max="50" id="goal-walk-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Su Hatırlatma Sıklığı (Dakika)</label>
+                    <select id="goal-water-interval-input" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                        <option value="30">Her 30 dakikada bir</option>
+                        <option value="45">Her 45 dakikada bir</option>
+                        <option value="60" selected>Her 60 dakikada bir (Önerilen)</option>
+                        <option value="90">Her 90 dakikada bir</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('goals-modal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition">İptal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Yeni Egzersiz Türü Ekleme Modalı -->
+    <div id="custom-exercise-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-purple-500"></i> Yeni Apple Watch Antrenman Türü
+                </h3>
+                <button type="button" onclick="closeModal('custom-exercise-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form id="custom-exercise-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Antrenman Adı</label>
+                    <input type="text" id="custom-ex-name" placeholder="Örn: Merdiven Çıkma, Kürek, Kick Boks..." required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('custom-exercise-modal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition">İptal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-700 text-white transition">Türü Ekle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Veri Yönetimi (Yedekle / İçe Aktar / Sıfırla) Modalı -->
+    <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="database" class="w-5 h-5 text-blue-500"></i> Veri Yönetimi (LocalStorage)
+                </h3>
+                <button type="button" onclick="closeModal('data-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                Tüm verileriniz tarayıcınızda saklanır. Cihaz değiştirirken verilerinizi JSON dosyası olarak dışa aktarabilir veya geri yükleyebilirsiniz.
+            </p>
+            <div class="space-y-3">
+                <button type="button" onclick="exportData()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="download" class="w-4 h-4 text-emerald-500"></i> Verileri Yedekle (JSON İndir)
+                </button>
+                <label class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4 text-blue-500"></i> Yedekten Geri Yükle (JSON Seç)
+                    <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                </label>
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" id="reset-all-btn" onclick="handleResetAllData()" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> Tüm Verileri Sıfırla (2.03m / 110kg Varsayılan)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UYGULAMA JAVASCRIPT KODLARI -->
+    <script>
+        // --- 1. SABİTLER VE BAŞLANGIÇ VERİLERİ ---
+        const STORAGE_KEY = 'fitritim_health_tracker_v2';
+
+        const MOTIVATION_QUOTES = [
+            "Küçük adımlar, her gün tekrarlandığında büyük değişimlere dönüşür.",
+            "Bugün kendin için yaptığın her iyilik, yarının enerjisidir.",
+            "Mükemmel olmak zorunda değilsin, sadece dün olduğundan biraz daha istikrarlı ol.",
+            "Bir bardak su ve 20 dakikalık bir yürüyüş zihnini ve bedenini yeniler.",
+            "Disiplin, ne istediğin ile en çok ne istediğin arasında seçim yapmaktır.",
+            "Vücudun senin tek evin; ona iyi bak.",
+            "Başlamak için harika olmayı bekleme, harika olmak için başla."
+        ];
+
+        const DEFAULT_EXERCISE_TYPES = [
+            { id: 'acik_yuruyus', name: 'Açık Hava Yürüyüşü', icon: '🚶' },
+            { id: 'kapali_yuruyus', name: 'Kapalı Alan Yürüyüşü', icon: '👟' },
+            { id: 'kosu', name: 'Koşu', icon: '🏃' },
+            { id: 'fonksiyonel', name: 'Fonksiyonel Güç Antrenmanı', icon: '🏋️' },
+            { id: 'geleneksel_guc', name: 'Geleneksel Güç Antrenmanı', icon: '💪' },
+            { id: 'bisiklet', name: 'Bisiklet', icon: '🚴' },
+            { id: 'eliptik', name: 'Eliptik', icon: '🔄' },
+            { id: 'kurek', name: 'Kürek', icon: '🚣' },
+            { id: 'yuzme', name: 'Yüzme', icon: '🏊' },
+            { id: 'hiit', name: 'HIIT', icon: '⚡' },
+            { id: 'core', name: 'Core Antrenmanı', icon: '🧘' }
+        ];
+
+        const DAY_NAMES = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+        const FULL_DAY_NAMES = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+        const SHORT_MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+
+        function formatLocalDateStr(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseLocalDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function getTodayStr() {
+            return formatLocalDateStr(new Date());
+        }
+
+        function getWeekDates(weekOffset = 0) {
+            const now = new Date();
+            const day = now.getDay();
+            const diffToMonday = day === 0 ? -6 : 1 - day;
+            const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday + (weekOffset * 7));
+
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+                days.push({
+                    dateStr: formatLocalDateStr(d),
+                    dayName: DAY_NAMES[i],
+                    fullDayName: FULL_DAY_NAMES[i],
+                    shortDate: `${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}`
+                });
+            }
+            return days;
+        }
+
+        function calculateRecommendedWater(weightKg, heightMeters = 2.03) {
+            const baseLiters = (weightKg * 35) / 1000;
+            const heightBonus = heightMeters >= 1.95 ? 0.15 : 0;
+            return parseFloat((baseLiters + heightBonus).toFixed(2));
+        }
+
+        // Varsayılan Uygulama Durumu (2.03 m, 110 kg -> 4.00 Litre)
+        let appState = {
+            theme: 'light',
+            profile: {
+                heightMeters: 2.03
+            },
+            goals: {
+                waterLiters: 4.00,
+                dailyWalkKm: 5.0,
+                targetWeight: 98.0
+            },
+            water: {
+                date: getTodayStr(),
+                ml: 0
+            },
+            waterReminder: {
+                enabled: false,
+                intervalMinutes: 60
+            },
+            walkHistory: {},
+            exerciseTypes: [...DEFAULT_EXERCISE_TYPES],
+            exercises: [],
+            weights: [
+                { date: getTodayStr(), weight: 110.0 }
+            ],
+            streak: {
+                count: 1,
+                lastActiveDate: getTodayStr()
+            },
+            quoteIndex: 0
+        };
+
+        let selectedWalkWeekOffset = 0;
+        let weightChartInstance = null;
+        let activityLineChartInstance = null;
+        let activityChartDays = 7;
+        let resetConfirmStage = false;
+
+        // --- 2. YARDIMCI TARİH VE DEPOLAMA FONKSİYONLARI ---
+        function saveState() {
+            try {
+                updateStreak();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                renderAll();
+            } catch (err) {
+                console.error('LocalStorage kayıt hatası:', err);
+                showToast('Veriler kaydedilirken bir hata oluştu.', 'error');
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState = { ...appState, ...parsed };
+                    if (!appState.profile) appState.profile = { heightMeters: 2.03 };
+                    if (!appState.walkHistory) appState.walkHistory = {};
+                    if (!appState.waterReminder) appState.waterReminder = { enabled: false, intervalMinutes: 60 };
+                    if (Array.isArray(parsed.weeklyWalk)) {
+                        const currentWeek = getWeekDates(0);
+                        parsed.weeklyWalk.forEach((item, idx) => {
+                            if (item && (item.km > 0 || item.steps > 0) && currentWeek[idx]) {
+                                appState.walkHistory[currentWeek[idx].dateStr] = {
+                                    km: item.km,
+                                    steps: item.steps
+                                };
+                            }
+                        });
+                        delete appState.weeklyWalk;
+                    }
+
+                    if (!appState.weights || appState.weights.length === 0) {
+                        appState.weights = [{ date: getTodayStr(), weight: 110.0 }];
+                    }
+                    const today = getTodayStr();
+                    if (appState.water.date !== today) {
+                        appState.water = { date: today, ml: 0 };
+                    }
+                } else {
+                    saveState();
+                }
+            } catch (err) {
+                console.error('Veri yükleme hatası:', err);
+            }
+        }
+
+        function updateStreak() {
+            const today = getTodayStr();
+            if (appState.streak.lastActiveDate !== today) {
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = formatLocalDateStr(yesterday);
+
+                if (appState.streak.lastActiveDate === yesterdayStr) {
+                    appState.streak.count += 1;
+                } else {
+                    appState.streak.count = 1;
+                }
+                appState.streak.lastActiveDate = today;
+            }
+        }
+
+        // --- 3. BİLDİRİM (TOAST) VE MODAL KONTROLLERİ ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                info: 'bg-blue-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                error: 'bg-rose-600 text-white'
+            };
+
+            toast.className = `${colors[type] || colors.success} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (id === 'data-modal') {
+                resetConfirmStage = false;
+                const btn = document.getElementById('reset-all-btn');
+                if (btn) btn.innerHTML = `<i data-lucide="trash-2" class="w-4 h-4"></i> Tüm Verileri Sıfırla (2.03m / 110kg Varsayılan)`;
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
+        function openGoalsModal() {
+            document.getElementById('goal-height-input').value = (appState.profile?.heightMeters || 2.03).toFixed(2);
+            document.getElementById('goal-weight-input').value = appState.goals.targetWeight;
+            document.getElementById('goal-water-input').value = appState.goals.waterLiters;
+            document.getElementById('goal-walk-input').value = appState.goals.dailyWalkKm;
+            document.getElementById('goal-water-interval-input').value = appState.waterReminder?.intervalMinutes || 60;
+            openModal('goals-modal');
+        }
+
+        function autoCalculateWaterInModal() {
+            const latestWeight = appState.weights.length > 0 ? appState.weights[appState.weights.length - 1].weight : 110.0;
+            const heightVal = parseFloat(document.getElementById('goal-height-input').value) || 2.03;
+            const recommended = calculateRecommendedWater(latestWeight, heightVal);
+            document.getElementById('goal-water-input').value = recommended.toFixed(2);
+            showToast(`${latestWeight} kg ve ${heightVal} m için önerilen su: ${recommended.toFixed(2)} L`, 'info');
+        }
+
+        function openCustomExerciseModal() {
+            openModal('custom-exercise-modal');
+        }
+
+        function openDataModal() {
+            openModal('data-modal');
+        }
+
+        // --- UYGULAMA LOGOSU & TARAYICI İKONU OLUŞTURUCU ---
+        let generatedLogoPngUrl = '';
+
+        function initAppBrandingAndIcons() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+
+                const r = 115;
+                ctx.beginPath();
+                ctx.moveTo(r, 0);
+                ctx.lineTo(512 - r, 0);
+                ctx.quadraticCurveTo(512, 0, 512, r);
+                ctx.lineTo(512, 512 - r);
+                ctx.quadraticCurveTo(512, 512, 512 - r, 512);
+                ctx.lineTo(r, 512);
+                ctx.quadraticCurveTo(0, 512, 0, 512 - r);
+                ctx.lineTo(0, r);
+                ctx.quadraticCurveTo(0, 0, r, 0);
+                ctx.closePath();
+
+                const grad = ctx.createLinearGradient(0, 0, 512, 512);
+                grad.addColorStop(0, '#10b981');
+                grad.addColorStop(0.55, '#0d9488');
+                grad.addColorStop(1, '#0284c7');
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 38;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(82, 276);
+                ctx.lineTo(156, 276);
+                ctx.lineTo(198, 162);
+                ctx.lineTo(248, 358);
+                ctx.lineTo(298, 204);
+                ctx.lineTo(340, 276);
+                ctx.lineTo(430, 276);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(408, 172, 26, 0, Math.PI * 2);
+                ctx.fill();
+
+                generatedLogoPngUrl = canvas.toDataURL('image/png');
+                const fav = document.getElementById('dynamic-favicon');
+                const appleIcon = document.getElementById('dynamic-apple-icon');
+                if (fav) fav.href = generatedLogoPngUrl;
+                if (appleIcon) appleIcon.href = generatedLogoPngUrl;
+            } catch (e) {
+                console.error('Logo oluşturma hatası:', e);
+            }
+        }
+
+        // --- 4. TEMA VE MOTİVASYON SÖZLERİ ---
+        function applyTheme() {
+            const html = document.documentElement;
+            const darkIcon = document.getElementById('theme-icon-dark');
+            const lightIcon = document.getElementById('theme-icon-light');
+
+            if (appState.theme === 'dark') {
+                html.classList.add('dark');
+                if (darkIcon) darkIcon.classList.add('hidden');
+                if (lightIcon) lightIcon.classList.remove('hidden');
+            } else {
+                html.classList.remove('dark');
+                if (darkIcon) darkIcon.classList.remove('hidden');
+                if (lightIcon) lightIcon.classList.add('hidden');
+            }
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState();
+        }
+
+        function nextQuote() {
+            appState.quoteIndex = (appState.quoteIndex + 1) % MOTIVATION_QUOTES.length;
+            saveState();
+        }
+
+        // --- 5. SU TAKİBİ VE MASAÜSTÜ BİLDİRİM İŞLEMLERİ ---
+        let waterReminderTimer = null;
+
+        function playWaterDropSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.26);
+            } catch (e) {}
+        }
+
+        function triggerWaterNotification(isTest = false) {
+            const goalMl = appState.goals.waterLiters * 1000;
+            const remainingLiters = Math.max(0, (goalMl - appState.water.ml) / 1000).toFixed(2);
+
+            if (!isTest && appState.water.ml >= goalMl) return;
+
+            playWaterDropSound();
+            const title = isTest ? 'FitRitim Test Bildirimi 💧' : 'Su İçme Vakti! 💧';
+            const body = appState.water.ml >= goalMl
+                ? 'Bugünkü su hedefine zaten ulaştın, harikasın!'
+                : `Günlük hedefine ulaşmak için ${remainingLiters} L suyun kaldı. Şimdi bir ofis bardağı (+240 ml) içmeye ne dersin?`;
+
+            showToast(body, 'info');
+
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(title, {
+                        body: body,
+                        icon: generatedLogoPngUrl || undefined
+                    });
+                } catch (err) {
+                    console.error('Bildirim gönderilemedi:', err);
+                }
+            }
+        }
+
+        function sendTestWaterNotification() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(() => triggerWaterNotification(true));
+            } else {
+                triggerWaterNotification(true);
+            }
+        }
+
+        function startWaterReminderScheduler() {
+            if (waterReminderTimer) {
+                clearInterval(waterReminderTimer);
+                waterReminderTimer = null;
+            }
+            if (appState.waterReminder?.enabled) {
+                const mins = appState.waterReminder.intervalMinutes || 60;
+                waterReminderTimer = setInterval(() => {
+                    triggerWaterNotification(false);
+                }, mins * 60 * 1000);
+            }
+            updateWaterReminderUI();
+        }
+
+        function updateWaterReminderUI() {
+            const btn = document.getElementById('water-reminder-btn');
+            const label = document.getElementById('water-reminder-label');
+            const icon = document.getElementById('water-bell-icon');
+            if (!btn || !label || !icon) return;
+
+            const isEnabled = appState.waterReminder?.enabled;
+            const mins = appState.waterReminder?.intervalMinutes || 60;
+
+            if (isEnabled) {
+                btn.className = 'h-10 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition flex items-center gap-1.5 text-xs font-semibold shrink-0 shadow-sm shadow-blue-500/20';
+                label.textContent = `Su Bildirimi: ${mins} dk`;
+                icon.setAttribute('data-lucide', 'bell-ring');
+            } else {
+                btn.className = 'h-10 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-500/30 transition flex items-center gap-1.5 text-xs font-semibold shrink-0';
+                label.textContent = 'Su Bildirimi: Kapalı';
+                icon.setAttribute('data-lucide', 'bell');
+            }
+        }
+
+        async function toggleWaterReminder() {
+            if (!appState.waterReminder.enabled) {
+                if ('Notification' in window) {
+                    const permission = await Notification.requestPermission();
+                    if (permission !== 'granted') {
+                        showToast('Tarayıcı bildirim izni verilmedi. Sayfa içi sesli hatırlatma aktif edilecek.', 'warning');
+                    }
+                }
+                appState.waterReminder.enabled = true;
+                const mins = appState.waterReminder.intervalMinutes || 60;
+                showToast(`Su hatırlatıcısı açıldı! Her ${mins} dakikada bir bildirim alacaksın. 💧`, 'success');
+                playWaterDropSound();
+            } else {
+                appState.waterReminder.enabled = false;
+                showToast('Su hatırlatıcısı kapatıldı.', 'info');
+            }
+            saveState();
+            startWaterReminderScheduler();
+        }
+
+        function addWater(amountMl) {
+            const today = getTodayStr();
+            if (appState.water.date !== today) {
+                appState.water = { date: today, ml: 0 };
+            }
+            appState.water.ml += amountMl;
+            saveState();
+
+            const goalMl = appState.goals.waterLiters * 1000;
+            if (appState.water.ml >= goalMl && (appState.water.ml - amountMl) < goalMl) {
+                showToast('Tebrikler! Günlük su hedefine ulaştın! 💧🎉', 'success');
+            } else {
+                showToast(`+${amountMl} ml su eklendi!`, 'info');
+            }
+        }
+
+        function resetTodayWater() {
+            appState.water.ml = 0;
+            saveState();
+            showToast('Bugünkü su tüketimi sıfırlandı.', 'warning');
+        }
+
+        function renderWater() {
+            const goalLiters = appState.goals.waterLiters;
+            const goalMl = goalLiters * 1000;
+            const currentMl = appState.water.ml;
+            const currentLiters = (currentMl / 1000).toFixed(2);
+            const remainingLiters = Math.max(0, (goalMl - currentMl) / 1000).toFixed(2);
+            const percent = Math.min(100, Math.round((currentMl / goalMl) * 100));
+
+            const latestWeight = appState.weights.length > 0 ? appState.weights[appState.weights.length - 1].weight : 110.0;
+            const heightM = appState.profile?.heightMeters || 2.03;
+            document.getElementById('water-profile-badge').textContent = `${latestWeight.toFixed(1)} kg / ${heightM.toFixed(2)} m`;
+
+            document.getElementById('water-goal-text').textContent = goalLiters.toFixed(2);
+            const totalGlasses = Math.ceil(goalMl / 240);
+            document.getElementById('water-glass-goal').textContent = totalGlasses;
+
+            document.getElementById('water-current-liters').textContent = currentLiters;
+            document.getElementById('water-remaining-liters').textContent = `${remainingLiters} L`;
+            document.getElementById('water-percent-label').textContent = `%${percent}`;
+            document.getElementById('water-fill-visual').style.height = `${percent}%`;
+
+            const glassesContainer = document.getElementById('water-glasses-visual');
+            glassesContainer.innerHTML = '';
+            const filledGlasses = Math.floor(currentMl / 240);
+
+            for (let i = 0; i < totalGlasses; i++) {
+                const isFilled = i < filledGlasses;
+                const glass = document.createElement('div');
+                glass.className = `w-5 h-6 rounded-b-md border transition-all duration-300 ${
+                    isFilled 
+                        ? 'bg-blue-500 border-blue-600 shadow-sm shadow-blue-500/30 scale-105' 
+                        : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 opacity-50'
+                }`;
+                glass.title = `${(i + 1) * 240} ml`;
+                glassesContainer.appendChild(glass);
+            }
+        }
+
+        // --- 6. HAFTALIK YÜRÜYÜŞ İŞLEMLERİ ---
+        function changeWalkWeek(delta) {
+            selectedWalkWeekOffset += delta;
+            const weekDays = getWeekDates(selectedWalkWeekOffset);
+            document.getElementById('walk-date-input').value = selectedWalkWeekOffset === 0 ? getTodayStr() : weekDays[0].dateStr;
+            renderWeeklyWalk();
+        }
+
+        function resetToCurrentWeek() {
+            selectedWalkWeekOffset = 0;
+            document.getElementById('walk-date-input').value = getTodayStr();
+            renderWeeklyWalk();
+        }
+
+        function getWeekOffsetForDate(dateStr) {
+            const target = parseLocalDate(dateStr);
+            const tDay = target.getDay();
+            const tMonday = new Date(target.getFullYear(), target.getMonth(), target.getDate() + (tDay === 0 ? -6 : 1 - tDay));
+
+            const now = new Date();
+            const nDay = now.getDay();
+            const nMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (nDay === 0 ? -6 : 1 - nDay));
+
+            const diffDays = Math.round((tMonday - nMonday) / (1000 * 60 * 60 * 24));
+            return Math.round(diffDays / 7);
+        }
+
+        document.getElementById('walk-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const dateStr = document.getElementById('walk-date-input').value;
+            const kmVal = parseFloat(document.getElementById('walk-km-input').value);
+            const stepsInput = document.getElementById('walk-steps-input').value;
+            
+            if (!dateStr || isNaN(kmVal) || kmVal <= 0) return;
+
+            const stepsVal = stepsInput ? parseInt(stepsInput, 10) : Math.round(kmVal * 1250);
+
+            if (!appState.walkHistory[dateStr]) {
+                appState.walkHistory[dateStr] = { km: 0, steps: 0 };
+            }
+
+            appState.walkHistory[dateStr].km = parseFloat((appState.walkHistory[dateStr].km + kmVal).toFixed(2));
+            appState.walkHistory[dateStr].steps += stepsVal;
+
+            selectedWalkWeekOffset = getWeekOffsetForDate(dateStr);
+
+            document.getElementById('walk-km-input').value = '';
+            document.getElementById('walk-steps-input').value = '';
+
+            const dObj = parseLocalDate(dateStr);
+            const formattedLabel = `${dObj.getDate()} ${SHORT_MONTHS[dObj.getMonth()]}`;
+
+            saveState();
+            showToast(`${formattedLabel} tarihine +${kmVal} km yürüyüş eklendi! 👟`, 'success');
+        });
+
+        function clearSingleDayWalk(dateStr, label, e) {
+            e.stopPropagation();
+            if (appState.walkHistory[dateStr]) {
+                delete appState.walkHistory[dateStr];
+                saveState();
+                showToast(`${label} yürüyüş kaydı temizlendi.`, 'info');
+            }
+        }
+
+        function renderWeeklyWalk() {
+            const goalKm = appState.goals.dailyWalkKm;
+            document.getElementById('walk-goal-text').textContent = goalKm.toFixed(1);
+
+            const weekDays = getWeekDates(selectedWalkWeekOffset);
+            const todayStr = getTodayStr();
+            const selectedInputDate = document.getElementById('walk-date-input').value;
+
+            const rangeText = `${weekDays[0].shortDate} - ${weekDays[6].shortDate}`;
+            let suffix = '';
+            if (selectedWalkWeekOffset === 0) suffix = ' • Bu Hafta';
+            else if (selectedWalkWeekOffset === -1) suffix = ' • Geçen Hafta';
+            else if (selectedWalkWeekOffset === 1) suffix = ' • Gelecek Hafta';
+
+            document.getElementById('walk-week-range-label').textContent = `${rangeText}${suffix}`;
+
+            let totalKm = 0;
+            let totalSteps = 0;
+
+            const barsContainer = document.getElementById('weekly-walk-bars');
+            barsContainer.innerHTML = '';
+
+            weekDays.forEach((dayInfo) => {
+                const dayData = appState.walkHistory[dayInfo.dateStr] || { km: 0, steps: 0 };
+                totalKm += dayData.km;
+                totalSteps += dayData.steps;
+
+                const percent = Math.min(100, Math.round((dayData.km / goalKm) * 100));
+                const isGoalMet = dayData.km >= goalKm;
+                const isToday = dayInfo.dateStr === todayStr;
+                const isSelected = dayInfo.dateStr === selectedInputDate;
+
+                const col = document.createElement('div');
+                col.className = 'flex flex-col items-center gap-1 group cursor-pointer relative';
+                col.title = `${dayInfo.shortDate} ${dayInfo.fullDayName}: ${dayData.km} km (${dayData.steps.toLocaleString('tr-TR')} adım)`;
+                col.onclick = () => {
+                    document.getElementById('walk-date-input').value = dayInfo.dateStr;
+                    renderWeeklyWalk();
+                    document.getElementById('walk-km-input').focus();
+                };
+
+                col.innerHTML = `
+                    <div class="flex items-center gap-0.5 h-4">
+                        <span class="text-[10px] font-bold ${isGoalMet ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">
+                            ${dayData.km > 0 ? dayData.km + 'k' : '-'}
+                        </span>
+                        ${dayData.km > 0 ? `<button type="button" onclick="clearSingleDayWalk('${dayInfo.dateStr}', '${dayInfo.shortDate}', event)" class="opacity-0 group-hover:opacity-100 text-rose-500 hover:text-rose-600 text-[10px] font-bold px-0.5 transition" title="Günü Sıfırla">×</button>` : ''}
+                    </div>
+                    <div class="w-full max-w-[40px] h-28 rounded-xl bg-slate-100 dark:bg-slate-800 p-1 flex items-end relative overflow-hidden border-2 transition-all ${
+                        isSelected 
+                            ? 'border-emerald-500 ring-2 ring-emerald-500/20' 
+                            : isToday 
+                                ? 'border-emerald-300 dark:border-emerald-700' 
+                                : 'border-transparent'
+                    }">
+                        <div class="w-full rounded-lg transition-all duration-500 ${
+                            isGoalMet 
+                                ? 'bg-gradient-to-t from-emerald-600 to-teal-400' 
+                                : 'bg-emerald-500/60 dark:bg-emerald-500/50'
+                        }" style="height: ${dayData.km > 0 ? Math.max(8, percent) : 0}%"></div>
+                    </div>
+                    <div class="flex flex-col items-center leading-tight mt-0.5">
+                        <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md ${
+                            isToday 
+                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' 
+                                : 'text-slate-600 dark:text-slate-300'
+                        }">
+                            ${dayInfo.dayName}
+                        </span>
+                        <span class="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5 font-medium">
+                            ${dayInfo.shortDate}
+                        </span>
+                    </div>
+                `;
+                barsContainer.appendChild(col);
+            });
+
+            document.getElementById('weekly-walk-total').textContent = `${totalKm.toFixed(1)} km`;
+            document.getElementById('weekly-steps-total').textContent = totalSteps.toLocaleString('tr-TR');
+
+            updateSmartWalkBanner(totalKm, goalKm);
+        }
+
+        function updateSmartWalkBanner(weeklyTotalKm, dailyGoalKm) {
+            const routineEl = document.getElementById('walk-routine-text');
+            const compBadge = document.getElementById('walk-compensation-badge');
+            const now = new Date();
+            const hour = now.getHours();
+            const min = now.getMinutes();
+            const currentMinutes = hour * 60 + min;
+            const targetMinutes = 17 * 60 + 30; // 17:30
+
+            const weeklyTarget = dailyGoalKm * 7;
+            const remainingWeekly = Math.max(0, weeklyTarget - weeklyTotalKm);
+
+            if (selectedWalkWeekOffset < 0) {
+                routineEl.textContent = `Geçmiş hafta kaydını inceliyorsun. Eksik kalan günleri seçip yürüyüşünü ekleyebilirsin.`;
+                compBadge.textContent = `Hafta Toplamı: ${weeklyTotalKm.toFixed(1)} / ${weeklyTarget.toFixed(1)} km`;
+                return;
+            }
+
+            if (selectedWalkWeekOffset > 0) {
+                routineEl.textContent = `Gelecek hafta planlaması: 17:30 sonrası yürüyüşlerini şimdiden hedefleyebilirsin.`;
+                compBadge.textContent = `Haftalık Hedef: ${weeklyTarget.toFixed(1)} km`;
+                return;
+            }
+
+            const todayKm = appState.walkHistory[getTodayStr()]?.km || 0;
+            if (todayKm >= dailyGoalKm) {
+                routineEl.textContent = `Bugünkü yürüyüş hedefini (${todayKm} km) tamamladın! Harika gidiyorsun 🔥`;
+            } else if (currentMinutes < targetMinutes) {
+                const diffMins = targetMinutes - currentMinutes;
+                const hLeft = Math.floor(diffMins / 60);
+                const mLeft = diffMins % 60;
+                const timeStr = hLeft > 0 ? `${hLeft} sa ${mLeft} dk` : `${mLeft} dk`;
+                routineEl.textContent = `17:30 yürüyüş saatine ${timeStr} kaldı. Akşam rotan için su içmeyi unutma!`;
+            } else {
+                routineEl.textContent = `Saat 17:30'u geçti! Akşam yürüyüşü vaktin geldi, çıkıp enerjini tazele 👟`;
+            }
+
+            const dayOfWeek = now.getDay(); // 0 Pazar, 1 Pzt ... 6 Cmt
+            const remainingDays = dayOfWeek === 0 ? 1 : (8 - dayOfWeek);
+            if (remainingWeekly <= 0) {
+                compBadge.textContent = `Haftalık Hedef Tamamlandı! (${weeklyTotalKm.toFixed(1)} km) 🎉`;
+            } else if (remainingDays === 1) {
+                compBadge.textContent = `Haftalık Kalan: ${remainingWeekly.toFixed(1)} km (Haftanın Son Günü)`;
+            } else {
+                const perDayNeeded = (remainingWeekly / remainingDays).toFixed(1);
+                compBadge.textContent = `Kalan ${remainingDays} Günde: ${remainingWeekly.toFixed(1)} km (Ort. ${perDayNeeded} km/gün)`;
+            }
+        }
+
+        // --- 7. EGZERSİZ TÜRLERİ İŞLEMLERİ (APPLE WATCH) ---
+        document.getElementById('exercise-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const typeId = document.getElementById('exercise-type-select').value;
+            const duration = parseInt(document.getElementById('exercise-duration-input').value, 10);
+            const calories = parseInt(document.getElementById('exercise-cal-input').value, 10);
+            const heartRateInput = document.getElementById('exercise-hr-input').value;
+            const dateVal = document.getElementById('exercise-date-input').value || getTodayStr();
+            const note = document.getElementById('exercise-note-input').value.trim();
+
+            if (!typeId || isNaN(duration) || duration <= 0 || isNaN(calories) || calories <= 0) return;
+
+            const typeObj = appState.exerciseTypes.find(t => t.id === typeId) || { name: 'Antrenman', icon: '⌚' };
+            const avgHeartRate = heartRateInput ? parseInt(heartRateInput, 10) : null;
+
+            const newExercise = {
+                id: Date.now().toString(),
+                typeId: typeObj.id,
+                name: typeObj.name,
+                icon: typeObj.icon,
+                duration,
+                calories,
+                avgHeartRate,
+                note,
+                date: dateVal
+            };
+
+            appState.exercises.unshift(newExercise);
+            document.getElementById('exercise-duration-input').value = '';
+            document.getElementById('exercise-cal-input').value = '';
+            document.getElementById('exercise-hr-input').value = '';
+            document.getElementById('exercise-note-input').value = '';
+
+            saveState();
+            showToast(`Apple Watch: ${typeObj.name} (${calories} kcal) kaydedildi! ⌚`, 'success');
+        });
+
+        document.getElementById('custom-exercise-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('custom-ex-name').value.trim();
+            if (!name) return;
+
+            const id = 'custom_' + Date.now();
+            appState.exerciseTypes.push({ id, name, icon: '⌚' });
+
+            document.getElementById('custom-ex-name').value = '';
+            closeModal('custom-exercise-modal');
+            saveState();
+            showToast(`"${name}" antrenman türlerine eklendi!`, 'success');
+        });
+
+        function deleteExercise(id) {
+            appState.exercises = appState.exercises.filter(ex => ex.id !== id);
+            saveState();
+            showToast('Egzersiz kaydı silindi.', 'info');
+        }
+
+        function renderExercises() {
+            const select = document.getElementById('exercise-type-select');
+            const currentVal = select.value;
+            select.innerHTML = '';
+            appState.exerciseTypes.forEach(type => {
+                const opt = document.createElement('option');
+                opt.value = type.id;
+                opt.textContent = `${type.icon} ${type.name}`;
+                select.appendChild(opt);
+            });
+            if (currentVal) select.value = currentVal;
+
+            let totalMins = 0;
+            let totalCals = 0;
+            appState.exercises.forEach(ex => {
+                totalMins += ex.duration;
+                totalCals += ex.calories;
+            });
+
+            document.getElementById('total-exercise-mins').textContent = `${totalMins} dk`;
+            document.getElementById('total-exercise-cals').textContent = `${totalCals.toLocaleString('tr-TR')} kcal`;
+
+            const list = document.getElementById('exercise-list');
+            list.innerHTML = '';
+
+            if (appState.exercises.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-xs border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+                        Henüz Apple Watch antrenman kaydı yok.<br>Saatinizdeki aktif kalori ve süreyi yukarıdan girebilirsiniz.
+                    </div>
+                `;
+                return;
+            }
+
+            appState.exercises.forEach(ex => {
+                const dObj = parseLocalDate(ex.date);
+                const dateLabel = `${dObj.getDate()} ${SHORT_MONTHS[dObj.getMonth()]}`;
+
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/50 dark:border-slate-700/50 hover:border-purple-300 dark:hover:border-purple-500/40 transition group';
+                item.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-lg bg-white dark:bg-slate-800 flex items-center justify-center text-lg shadow-sm shrink-0">
+                            ${ex.icon}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-semibold text-xs truncate">${ex.name}</span>
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0">${dateLabel}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                                ${ex.duration} dk • <span class="font-semibold text-rose-600 dark:text-rose-400">${ex.calories} kcal</span>
+                                ${ex.avgHeartRate ? ` • ❤️ ${ex.avgHeartRate} bpm` : ''}
+                                ${ex.note ? ` • ${ex.note}` : ''}
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="deleteExercise('${ex.id}')" class="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition shrink-0" title="Sil">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // --- 8. KİLO TAKİBİ VE GRAFİK ---
+        document.getElementById('weight-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const weightVal = parseFloat(document.getElementById('weight-input').value);
+            const dateVal = document.getElementById('weight-date-input').value || getTodayStr();
+
+            if (isNaN(weightVal) || weightVal <= 0) return;
+
+            const existingIndex = appState.weights.findIndex(w => w.date === dateVal);
+            if (existingIndex !== -1) {
+                appState.weights[existingIndex].weight = weightVal;
+            } else {
+                appState.weights.push({ date: dateVal, weight: weightVal });
+            }
+
+            appState.weights.sort((a, b) => a.date.localeCompare(b.date));
+
+            const heightM = appState.profile?.heightMeters || 2.03;
+            const newRecommendedWater = calculateRecommendedWater(weightVal, heightM);
+            appState.goals.waterLiters = newRecommendedWater;
+
+            document.getElementById('weight-input').value = '';
+            saveState();
+            showToast(`Kilo (${weightVal} kg) kaydedildi! Yeni su hedefin: ${newRecommendedWater.toFixed(2)} L`, 'success');
+        });
+
+        function renderWeightChart() {
+            const weights = appState.weights;
+            const latest = weights[weights.length - 1];
+            const first = weights[0];
+            const target = appState.goals.targetWeight;
+
+            document.getElementById('current-weight-display').textContent = `${latest.weight.toFixed(1)} kg`;
+            document.getElementById('target-weight-display').textContent = `${target.toFixed(1)} kg`;
+
+            const diff = (latest.weight - first.weight).toFixed(1);
+            const badge = document.getElementById('weight-diff-badge');
+            if (weights.length === 1) {
+                badge.textContent = `Başlangıç: ${first.weight.toFixed(1)} kg`;
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0';
+            } else if (diff < 0) {
+                badge.textContent = `${diff} kg değişim 🎉`;
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 shrink-0';
+            } else if (diff > 0) {
+                badge.textContent = `+${diff} kg değişim`;
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 shrink-0';
+            } else {
+                badge.textContent = `Sabit (${latest.weight.toFixed(1)} kg)`;
+            }
+
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            const isDark = appState.theme === 'dark';
+
+            const labels = weights.map(w => {
+                const parts = w.date.split('-');
+                return `${parts[2]}/${parts[1]}`;
+            });
+            const dataPoints = weights.map(w => w.weight);
+            const targetLine = weights.map(() => target);
+
+            if (weightChartInstance) {
+                weightChartInstance.destroy();
+            }
+
+            weightChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Kilo (kg)',
+                            data: dataPoints,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#f59e0b',
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            fill: true,
+                            tension: 0.35
+                        },
+                        {
+                            label: 'Hedef Kilo',
+                            data: targetLine,
+                            borderColor: '#10b981',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                color: isDark ? '#cbd5e1' : '#475569',
+                                font: { size: 11, family: 'Inter' },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: isDark ? '#1e293b' : '#0f172a',
+                            titleFont: { family: 'Inter', size: 12 },
+                            bodyFont: { family: 'Inter', size: 12 }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { color: isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.2)' },
+                            ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- 8.5 GÜNLÜK ADIM & EGZERSİZ ÇİZGİ GRAFİĞİ ---
+        function setActivityChartRange(days) {
+            activityChartDays = days;
+            [7, 14, 30].forEach(d => {
+                const btn = document.getElementById(`act-range-${d}`);
+                if (!btn) return;
+                if (d === days) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                }
+            });
+            renderActivityLineChart();
+        }
+
+        function renderActivityLineChart() {
+            const canvas = document.getElementById('activityLineChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const isDark = appState.theme === 'dark';
+
+            const labels = [];
+            const stepsData = [];
+            const exerciseMinutesData = [];
+            const exerciseDetailsByDay = [];
+
+            const now = new Date();
+            for (let i = activityChartDays - 1; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+                const dateStr = formatLocalDateStr(d);
+                labels.push(`${d.getDate()} ${SHORT_MONTHS[d.getMonth()]}`);
+
+                const walkEntry = appState.walkHistory[dateStr];
+                stepsData.push(walkEntry ? walkEntry.steps : 0);
+
+                const dayExercises = appState.exercises.filter(ex => ex.date === dateStr);
+                const totalMins = dayExercises.reduce((sum, ex) => sum + (ex.duration || 0), 0);
+                const totalCals = dayExercises.reduce((sum, ex) => sum + (ex.calories || 0), 0);
+                const names = dayExercises.map(ex => ex.name).join(', ');
+
+                exerciseMinutesData.push(totalMins);
+                exerciseDetailsByDay.push({
+                    mins: totalMins,
+                    cals: totalCals,
+                    names: names
+                });
+            }
+
+            if (activityLineChartInstance) {
+                activityLineChartInstance.destroy();
+            }
+
+            activityLineChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Günlük Adım',
+                            data: stepsData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#10b981',
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            fill: true,
+                            tension: 0.35,
+                            yAxisID: 'ySteps'
+                        },
+                        {
+                            label: 'Egzersiz Süresi (dk)',
+                            data: exerciseMinutesData,
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.12)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#8b5cf6',
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            fill: true,
+                            tension: 0.35,
+                            yAxisID: 'yExercise'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                color: isDark ? '#cbd5e1' : '#475569',
+                                font: { size: 11, family: 'Inter', weight: '600' },
+                                boxWidth: 12
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: isDark ? '#1e293b' : '#0f172a',
+                            titleFont: { family: 'Inter', size: 12 },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            callbacks: {
+                                afterBody: function(context) {
+                                    const idx = context[0].dataIndex;
+                                    const info = exerciseDetailsByDay[idx];
+                                    if (info && info.mins > 0) {
+                                        return [
+                                            `🔥 Aktif Kalori: ${info.cals} kcal`,
+                                            `⌚ Antrenman: ${info.names}`
+                                        ];
+                                    }
+                                    return [];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { size: 11 } }
+                        },
+                        ySteps: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Adım Sayısı',
+                                color: '#10b981',
+                                font: { size: 11, family: 'Inter', weight: '600' }
+                            },
+                            grid: { color: isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.2)' },
+                            ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { size: 11 } }
+                        },
+                        yExercise: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Egzersiz (dk)',
+                                color: '#8b5cf6',
+                                font: { size: 11, family: 'Inter', weight: '600' }
+                            },
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- 9. MOTİVASYON SKORU, XP/SEVİYE, ROZETLER VE MESAFE YOLCULUĞU ---
+        function renderMotivationAndBadges() {
+            document.getElementById('motivation-quote').textContent = `"${MOTIVATION_QUOTES[appState.quoteIndex]}"`;
+            document.getElementById('streak-days').textContent = appState.streak.count;
+
+            const todayObj = new Date();
+            const options = { weekday: 'long', day: 'numeric', month: 'long' };
+            document.getElementById('today-date-display').textContent = todayObj.toLocaleDateString('tr-TR', options);
+
+            const waterScore = Math.min(100, (appState.water.ml / (appState.goals.waterLiters * 1000)) * 100);
+            const currentWeekDates = getWeekDates(0);
+            const totalWalkKm = currentWeekDates.reduce((acc, d) => acc + (appState.walkHistory[d.dateStr]?.km || 0), 0);
+            const weeklyWalkGoal = appState.goals.dailyWalkKm * 7;
+            const walkScore = Math.min(100, (totalWalkKm / weeklyWalkGoal) * 100);
+            const exerciseScore = Math.min(100, (appState.exercises.length / 3) * 100);
+
+            const overallScore = Math.round((waterScore * 0.35) + (walkScore * 0.40) + (exerciseScore * 0.25));
+            document.getElementById('overall-score-badge').textContent = `%${overallScore}`;
+            document.getElementById('overall-progress-bar').style.width = `${overallScore}%`;
+
+            // XP ve Seviye Hesaplama
+            let allTimeKm = 0;
+            Object.values(appState.walkHistory).forEach(entry => {
+                allTimeKm += (entry.km || 0);
+            });
+            const totalXP = Math.round((allTimeKm * 50) + (appState.exercises.length * 100) + (appState.water.ml / 20));
+            const userLevel = Math.floor(totalXP / 500) + 1;
+            document.getElementById('user-xp').textContent = totalXP.toLocaleString('tr-TR');
+            document.getElementById('user-level').textContent = userLevel;
+
+            // Rozetler
+            const badges = [
+                {
+                    id: 'water_master',
+                    title: 'Su Kahramanı',
+                    desc: 'Günlük su hedefine ulaş',
+                    icon: '💧',
+                    unlocked: appState.water.ml >= (appState.goals.waterLiters * 1000)
+                },
+                {
+                    id: 'walker_10k',
+                    title: 'Adım Avcısı',
+                    desc: 'Haftalık 15+ km yürü',
+                    icon: '👟',
+                    unlocked: totalWalkKm >= 15
+                },
+                {
+                    id: 'fitness_pro',
+                    title: 'Apple Watch Pro',
+                    desc: 'En az 3 antrenman kaydet',
+                    icon: '⌚',
+                    unlocked: appState.exercises.length >= 3
+                },
+                {
+                    id: 'weight_tracker',
+                    title: 'İstikrarlı Takip',
+                    desc: 'En az 2 kilo ölçümü gir',
+                    icon: '⚖️',
+                    unlocked: appState.weights.length >= 2
+                }
+            ];
+
+            const unlockedCount = badges.filter(b => b.unlocked).length;
+            document.getElementById('unlocked-badges-count').textContent = unlockedCount;
+
+            const grid = document.getElementById('badges-grid');
+            grid.innerHTML = '';
+            badges.forEach(b => {
+                const el = document.createElement('div');
+                el.className = `p-2 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 ${
+                    b.unlocked 
+                        ? 'bg-amber-50/80 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/30 shadow-sm' 
+                        : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200/60 dark:border-slate-800 opacity-45 grayscale'
+                }`;
+                el.title = `${b.title}: ${b.desc}`;
+                el.innerHTML = `
+                    <span class="text-lg">${b.icon}</span>
+                    <span class="text-[10px] font-semibold leading-tight line-clamp-1">${b.title}</span>
+                `;
+                grid.appendChild(el);
+            });
+
+            renderMilestones(allTimeKm);
+        }
+
+        function renderMilestones(allTimeKm) {
+            document.getElementById('all-time-km-display').textContent = `${allTimeKm.toFixed(1)} km`;
+
+            const milestones = [
+                { title: 'Boğaziçi Köprüsü Geçişi', km: 1.5, icon: '🌉', desc: 'Kıtalar arası ilk geçiş!' },
+                { title: 'Belgrad Ormanı Parkuru', km: 6.5, icon: '🌲', desc: 'Doğada tam tur mesafesi' },
+                { title: 'Yarım Maraton Rotası', km: 21.1, icon: '🏅', desc: '21.1 km dayanıklılık seviyesi' },
+                { title: 'Tam Maraton Efsanesi', km: 42.2, icon: '🏆', desc: '42.2 km büyük şampiyonluk' }
+            ];
+
+            const nextM = milestones.find(m => allTimeKm < m.km);
+            const nextNameEl = document.getElementById('next-milestone-name');
+            const remBadgeEl = document.getElementById('milestone-remaining-badge');
+
+            if (nextM) {
+                const rem = (nextM.km - allTimeKm).toFixed(1);
+                nextNameEl.textContent = `${nextM.title} (${nextM.km} km)`;
+                remBadgeEl.textContent = `Kalan: ${rem} km`;
+            } else {
+                nextNameEl.textContent = 'Tüm Rotalar Tamamlandı! 👑';
+                remBadgeEl.textContent = 'Tam Maraton Geçildi!';
+            }
+
+            const grid = document.getElementById('milestones-grid');
+            grid.innerHTML = '';
+            milestones.forEach(m => {
+                const pct = Math.min(100, Math.round((allTimeKm / m.km) * 100));
+                const done = allTimeKm >= m.km;
+
+                const card = document.createElement('div');
+                card.className = `p-3.5 rounded-xl border transition flex flex-col justify-between gap-2 ${
+                    done 
+                        ? 'bg-cyan-50/70 dark:bg-cyan-500/10 border-cyan-300 dark:border-cyan-500/30' 
+                        : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-800'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">${m.icon}</span>
+                            <div>
+                                <h3 class="text-xs font-bold text-slate-800 dark:text-slate-100">${m.title}</h3>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400">${m.desc}</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-extrabold ${done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'} shrink-0">
+                            ${done ? '✓' : `%${pct}`}
+                        </span>
+                    </div>
+                    <div>
+                        <div class="w-full h-2 bg-slate-200/80 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full ${done ? 'bg-emerald-500' : 'bg-cyan-500'} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-medium">
+                            <span>${Math.min(allTimeKm, m.km).toFixed(1)} km</span>
+                            <span>${m.km} km</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- 10. HEDEF AYARLARI VE VERİ YÖNETİMİ ---
+        document.getElementById('goals-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const heightMeters = parseFloat(document.getElementById('goal-height-input').value);
+            const targetWeight = parseFloat(document.getElementById('goal-weight-input').value);
+            const waterLiters = parseFloat(document.getElementById('goal-water-input').value);
+            const dailyWalkKm = parseFloat(document.getElementById('goal-walk-input').value);
+            const intervalMinutes = parseInt(document.getElementById('goal-water-interval-input').value, 10) || 60;
+
+            if (heightMeters > 0) appState.profile.heightMeters = heightMeters;
+            if (targetWeight > 0) appState.goals.targetWeight = targetWeight;
+            if (waterLiters > 0) appState.goals.waterLiters = waterLiters;
+            if (dailyWalkKm > 0) appState.goals.dailyWalkKm = dailyWalkKm;
+            appState.waterReminder.intervalMinutes = intervalMinutes;
+
+            closeModal('goals-modal');
+            saveState();
+            startWaterReminderScheduler();
+            showToast('Profil ve hedefleriniz güncellendi! 🎯', 'success');
+        });
+
+        function exportData() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fitritim-yedek-${getTodayStr()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Verileriniz JSON olarak indirildi.', 'success');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && imported.goals && imported.water) {
+                        appState = imported;
+                        saveState();
+                        applyTheme();
+                        closeModal('data-modal');
+                        showToast('Yedek başarıyla geri yüklendi! 🎉', 'success');
+                    } else {
+                        showToast('Geçersiz yedek dosyası.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Dosya okunurken hata oluştu.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function handleResetAllData() {
+            const btn = document.getElementById('reset-all-btn');
+            if (!resetConfirmStage) {
+                resetConfirmStage = true;
+                btn.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4"></i> Emin misin? Sıfırlamak için tekrar tıkla`;
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+
+        // --- 11. ANA RENDER VE BAŞLATMA ---
+        function renderAll() {
+            renderWater();
+            renderWeeklyWalk();
+            renderExercises();
+            renderWeightChart();
+            renderActivityLineChart();
+            renderMotivationAndBadges();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initAppBrandingAndIcons();
+            const today = getTodayStr();
+            document.getElementById('weight-date-input').value = today;
+            document.getElementById('walk-date-input').value = today;
+            document.getElementById('exercise-date-input').value = today;
+            loadState();
+            applyTheme();
+            startWaterReminderScheduler();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
