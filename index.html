@@ -9,9 +9,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#059669">
+
+    <!-- Dinamik Favicon & Uygulama İkonları -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='55%25' stop-color='%230d9488'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Cpath d='M18 65 H36 L46 38 L58 84 L70 48 L80 65 H102' fill='none' stroke='%23ffffff' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='96' cy='40' r='7' fill='%23fde047'/%3E%3C/svg%3E">
     <link id="dynamic-favicon" rel="alternate icon" type="image/png">
     <link id="dynamic-apple-icon" rel="apple-touch-icon">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -35,20 +38,28 @@
             }
         }
     </script>
+
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            transition: background-color 0.25s ease, color 0.25s ease;
+            -webkit-font-smoothing: antialiased;
         }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        /* Özel ince kaydırma çubuğu */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -57,22 +68,27 @@
             background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background: rgba(156, 163, 175, 0.4);
+            background: rgba(148, 163, 184, 0.35);
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: rgba(156, 163, 175, 0.7);
+            background: rgba(148, 163, 184, 0.65);
         }
+        /* Su kapsülü dalga animasyonu */
         .water-wave {
-            transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: height 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes subtleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-2px); }
         }
         .stat-card {
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .stat-card:hover {
             transform: translateY(-2px);
         }
-        /* Tüm tarih, sayı, metin ve seçim kutularını standart ölçüye sabitle */
+        /* Form elemanlarını standart 40px yüksekliğe sabitle */
         .std-field {
             height: 40px !important;
             min-height: 40px !important;
@@ -89,18 +105,30 @@
         input[type="date"].std-field::-webkit-date-and-time-value {
             text-align: left;
         }
+        /* Modal açılış animasyonu */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-panel {
+            animation: modalFadeIn 0.2s ease-out;
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-300">
 
-    <!-- Bildirim (Toast) Kutusu -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Toast Bildirim Alanı (Sağ Alt) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100vw-2.5rem)] sm:w-auto pointer-events-none"></div>
 
-    <!-- Üst Menü (Header) -->
-    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl shadow-lg shadow-emerald-500/25 shrink-0 overflow-hidden">
+    <!-- Zengin Sayfa İçi Su Hatırlatma Kartı (Sağ Üst, Header Altı) -->
+    <div id="in-app-reminder-container" class="fixed top-20 right-4 sm:right-6 z-40 flex flex-col gap-3 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+    <!-- Üst Menü (Sticky Glassmorphic Header) -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Marka & Logo -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl shadow-lg shadow-emerald-500/20 shrink-0 overflow-hidden ring-1 ring-black/5 dark:ring-white/10">
                     <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="fitritimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -110,40 +138,41 @@
                             </linearGradient>
                         </defs>
                         <rect width="120" height="120" rx="28" fill="url(#fitritimGrad)"/>
-                        <circle cx="92" cy="28" r="24" fill="#ffffff" fill-opacity="0.12"/>
+                        <circle cx="92" cy="28" r="24" fill="#ffffff" fill-opacity="0.14"/>
                         <path d="M18 65 H36 L46 38 L58 84 L70 48 L80 65 H102" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
                         <circle cx="96" cy="40" r="6" fill="#fde047"/>
                     </svg>
                 </div>
-                <div>
+                <div class="truncate">
                     <h1 class="font-bold text-lg tracking-tight leading-none flex items-center gap-1.5">
                         FitRitim
-                        <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">App</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Pro</span>
                     </h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Kişisel Sağlık & Motivasyon</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">Kişisel Sağlık & Performans Paneli</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Su Bildirimi Hatırlatıcı Butonu -->
-                <button type="button" id="water-reminder-btn" onclick="toggleWaterReminder()" class="h-10 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-500/30 transition flex items-center gap-1.5 text-xs font-semibold shrink-0" title="Su İçme Hatırlatıcı Bildirimi">
+            <!-- Sağ Aksiyon Butonları -->
+            <div class="flex items-center gap-2">
+                <!-- Canlı Tarayıcı Bildirim Durumu & Hatırlatıcı Butonu -->
+                <button type="button" id="water-reminder-btn" onclick="toggleWaterReminder()" class="h-10 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-500/30 transition flex items-center gap-2 text-xs font-semibold shrink-0" title="Su İçme Hatırlatıcı & Bildirim Durumu">
                     <i data-lucide="bell" id="water-bell-icon" class="w-4 h-4 shrink-0"></i>
-                    <span id="water-reminder-label" class="hidden md:inline">Su Bildirimi: Kapalı</span>
+                    <span id="water-reminder-label" class="hidden sm:inline">Su Bildirimi: Kapalı</span>
                 </button>
 
-                <!-- Hedef Ayarları Butonu -->
-                <button type="button" onclick="openGoalsModal()" class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 text-xs font-medium shrink-0" title="Hedefleri & Boyu Düzenle">
-                    <i data-lucide="target" class="w-4 h-4 text-emerald-500 shrink-0"></i>
-                    <span class="hidden sm:inline">Hedefler</span>
+                <!-- Hedefler & Profil Butonu -->
+                <button type="button" onclick="openGoalsModal()" class="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-700/60 transition flex items-center gap-1.5 text-xs font-semibold shrink-0" title="Profil & Hedefleri Düzenle">
+                    <i data-lucide="target" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+                    <span class="hidden md:inline">Hedefler</span>
                 </button>
 
-                <!-- Veri Yedekle / Sıfırla Butonu -->
-                <button type="button" onclick="openDataModal()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center justify-center shrink-0" title="Veri Yönetimi">
+                <!-- Veri Yönetimi Butonu -->
+                <button type="button" onclick="openDataModal()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 transition flex items-center justify-center shrink-0" title="Veri Yönetimi & Yedekleme">
                     <i data-lucide="database" class="w-4 h-4"></i>
                 </button>
 
                 <!-- Tema Değiştirici -->
-                <button type="button" id="theme-toggle" onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center justify-center shrink-0" title="Temayı Değiştir">
+                <button type="button" id="theme-toggle" onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60 transition flex items-center justify-center shrink-0" title="Temayı Değiştir">
                     <i data-lucide="moon" id="theme-icon-dark" class="w-4 h-4 hidden"></i>
                     <i data-lucide="sun" id="theme-icon-light" class="w-4 h-4"></i>
                 </button>
@@ -154,43 +183,147 @@
     <!-- Ana İçerik Alanı -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        <!-- 1. Motivasyon ve Özet Şeridi -->
+        <!-- TARAYICI BİLDİRİM DURUMU UYARI ŞERİDİ (Destek Yok / İzin Verilmedi) -->
+        <div id="notification-status-banner" class="hidden rounded-2xl border p-4 shadow-sm transition-all">
+            <div class="flex items-start sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0">
+                    <div id="notif-banner-icon-wrap" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                        <i data-lucide="alert-triangle" id="notif-banner-icon" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="notif-banner-title" class="text-xs sm:text-sm font-bold leading-snug"></h3>
+                        <p id="notif-banner-message" class="text-xs mt-0.5 leading-relaxed opacity-90"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="sendTestWaterNotification()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/80 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-900 border border-current/15 transition">
+                        Sayfa İçi Test
+                    </button>
+                    <button type="button" onclick="dismissNotificationBanner()" class="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition" title="Uyarıyı Gizle">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 0. YÖNETİCİ ÖZETİ (EXECUTIVE KPI ŞERİDİ - 4 KART) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <!-- KPI 1: Günlük Su -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm stat-card flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Günlük Su</span>
+                    <span class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="droplets" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="kpi-water-liters" class="text-xl sm:text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">0.00 L</span>
+                        <span id="kpi-water-pct" class="text-xs font-bold text-blue-600 dark:text-blue-400 tabular-nums">%0</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">Hedef: <span id="kpi-water-goal">4.00</span> L</p>
+                </div>
+            </div>
+
+            <!-- KPI 2: Haftalık Yürüyüş -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm stat-card flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Haftalık Yürüyüş</span>
+                    <span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="footprints" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="kpi-walk-km" class="text-xl sm:text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">0.0 km</span>
+                        <span id="kpi-walk-pct" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">%0</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">Haftalık Hedef: <span id="kpi-walk-goal">35.0</span> km</p>
+                </div>
+            </div>
+
+            <!-- KPI 3: Aktif Kalori -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm stat-card flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Aktif Kalori</span>
+                    <span class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="flame" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="kpi-cal-total" class="text-xl sm:text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">0</span>
+                        <span class="text-xs font-semibold text-rose-600 dark:text-rose-400">kcal</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums"><span id="kpi-ex-count">0</span> Apple Watch antrenmanı</p>
+                </div>
+            </div>
+
+            <!-- KPI 4: Vücut Kitle İndeksi (VKİ / BMI) -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm stat-card flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">VKİ (BMI)</span>
+                    <span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                    </span>
+                </div>
+                <div class="mt-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="kpi-bmi-value" class="text-xl sm:text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">26.7</span>
+                        <span id="kpi-bmi-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">Fazla Kilolu</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums" id="kpi-bmi-sub">110.0 kg • 2.03 m</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. MOTİVASYON VE OYUNLAŞTIRMA ŞERİDİ -->
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <!-- Günlük Motivasyon Kartı -->
+            <!-- Günlük Motivasyon & Seviye Kartı -->
             <div class="lg:col-span-2 rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white p-6 shadow-xl shadow-emerald-900/10 relative overflow-hidden flex flex-col justify-between">
-                <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-                <div class="absolute right-12 -bottom-10 w-32 h-32 rounded-full bg-emerald-300/10 blur-xl pointer-events-none"></div>
-                
+                <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+                <div class="absolute right-12 -bottom-10 w-36 h-36 rounded-full bg-emerald-300/15 blur-xl pointer-events-none"></div>
+
                 <div class="flex items-start justify-between gap-4 relative z-10">
                     <div>
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 backdrop-blur-sm text-emerald-50 mb-3">
                             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Günün Motivasyonu
                         </span>
-                        <blockquote id="motivation-quote" class="text-lg sm:text-xl font-semibold leading-snug">
+                        <blockquote id="motivation-quote" class="text-lg sm:text-xl font-semibold leading-snug tracking-tight">
                             "Küçük adımlar, her gün tekrarlandığında büyük değişimlere dönüşür."
                         </blockquote>
                     </div>
-                    <button type="button" onclick="nextQuote()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition shrink-0" title="Yeni Söz Getir">
+                    <button type="button" onclick="nextQuote()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition shrink-0" title="Yeni Söz Getir">
                         <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                     </button>
                 </div>
 
-                <div class="mt-6 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 relative z-10 text-xs sm:text-sm">
-                    <div class="flex items-center gap-2">
-                        <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-amber-400/20 text-amber-200">
-                            <i data-lucide="flame" class="w-4 h-4"></i>
-                        </span>
-                        <span>Aktif Seri: <strong id="streak-days" class="font-bold text-amber-200">1</strong> Gün</span>
+                <!-- Alt Bilgi & XP İlerleme Çubuğu -->
+                <div class="mt-6 pt-4 border-t border-white/15 relative z-10 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-amber-400/20 text-amber-200">
+                                <i data-lucide="flame" class="w-4 h-4"></i>
+                            </span>
+                            <span>Aktif Seri: <strong id="streak-days" class="font-bold text-amber-200 tabular-nums">1</strong> Gün</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-yellow-400/20 text-yellow-200">
+                                <i data-lucide="zap" class="w-4 h-4"></i>
+                            </span>
+                            <span>Seviye <strong id="user-level" class="font-bold text-yellow-200 tabular-nums">1</strong> (<span id="user-xp" class="tabular-nums">0</span> XP)</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-emerald-100">
+                            <i data-lucide="calendar" class="w-4 h-4"></i>
+                            <span id="today-date-display">Bugün</span>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-yellow-400/20 text-yellow-200">
-                            <i data-lucide="zap" class="w-4 h-4"></i>
-                        </span>
-                        <span>Seviye <strong id="user-level" class="font-bold text-yellow-200">1</strong> (<span id="user-xp">0</span> XP)</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-emerald-100">
-                        <i data-lucide="calendar" class="w-4 h-4"></i>
-                        <span id="today-date-display">Bugün</span>
+                    <!-- Seviye İlerleme Çubuğu -->
+                    <div class="flex items-center gap-2.5 text-[11px] text-emerald-100/90">
+                        <div class="flex-1 h-1.5 bg-black/20 rounded-full overflow-hidden">
+                            <div id="xp-progress-bar" class="h-full bg-yellow-300 rounded-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                        <span id="xp-next-level-label" class="tabular-nums shrink-0">Sonraki seviye: 500 XP</span>
                     </div>
                 </div>
             </div>
@@ -200,7 +333,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Haftalık Hedef Skoru</span>
-                        <span id="overall-score-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">%0</span>
+                        <span id="overall-score-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 tabular-nums">%0</span>
                     </div>
                     <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                         <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-700" style="width: 0%"></div>
@@ -211,7 +344,7 @@
                 <div class="mt-4">
                     <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2.5 flex items-center justify-between">
                         <span>Başarı Rozetlerin</span>
-                        <span class="text-[11px] text-slate-400"><span id="unlocked-badges-count">0</span>/4 Açıldı</span>
+                        <span class="text-[11px] text-slate-400 tabular-nums"><span id="unlocked-badges-count">0</span>/4 Açıldı</span>
                     </p>
                     <div class="grid grid-cols-4 gap-2" id="badges-grid">
                         <!-- JS ile doldurulacak -->
@@ -220,30 +353,34 @@
             </div>
         </section>
 
-        <!-- 2. Su Takibi ve Haftalık Yürüyüş Takibi -->
+        <!-- 2. SU TAKİBİ VE HAFTALIK YÜRÜYÜŞ TAKİBİ -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
+
             <!-- SU TAKİBİ KARTI (5 Kolon) -->
             <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm stat-card flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between gap-2 mb-4">
-                        <div class="flex items-center gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
                             <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
                                 <i data-lucide="droplets" class="w-5 h-5"></i>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <h2 class="font-bold text-base">Günlük Su Takibi</h2>
-                                    <span id="water-profile-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300">110.0 kg / 2.03 m</span>
+                                    <span id="water-profile-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 tabular-nums">110.0 kg / 2.03 m</span>
                                 </div>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Hedef: <span id="water-goal-text" class="font-semibold text-slate-700 dark:text-slate-200">4.00</span> L (<span id="water-glass-goal">17</span> bardak)</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">Hedef: <span id="water-goal-text" class="font-semibold text-slate-700 dark:text-slate-200">4.00</span> L (<span id="water-glass-goal">17</span> bardak)</p>
                             </div>
                         </div>
+
                         <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="sendTestWaterNotification()" class="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 px-2 py-1 rounded-lg transition" title="Örnek Su Bildirimi Gönder">
-                                Test
+                            <button type="button" onclick="sendTestWaterNotification()" class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/10 dark:hover:bg-blue-500/20 px-2.5 py-1.5 rounded-lg transition" title="Örnek Su Bildirimi Gönder">
+                                Test Bildirimi
                             </button>
-                            <button type="button" onclick="resetTodayWater()" class="text-xs text-slate-400 hover:text-rose-500 transition p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" title="Bugünü Sıfırla">
+                            <button type="button" onclick="undoWater()" class="text-slate-400 hover:text-amber-500 transition p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" title="Geri Al (-240 ml)">
+                                <i data-lucide="undo-2" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="resetTodayWater()" class="text-slate-400 hover:text-rose-500 transition p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" title="Bugünü Sıfırla">
                                 <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -252,11 +389,11 @@
                     <!-- Görsel Su Doluluk Göstergesi ve Bardaklar -->
                     <div class="flex items-center gap-5 my-5">
                         <!-- Dikey Su Şişesi / Kapsülü -->
-                        <div class="relative w-24 h-44 rounded-3xl border-4 border-blue-200 dark:border-blue-900/70 bg-blue-50/50 dark:bg-slate-800/80 overflow-hidden shrink-0 shadow-inner">
+                        <div class="relative w-24 h-44 rounded-3xl border-4 border-blue-200 dark:border-blue-900/70 bg-blue-50/60 dark:bg-slate-800/80 overflow-hidden shrink-0 shadow-inner">
                             <div id="water-fill-visual" class="water-wave absolute bottom-0 left-0 right-0 bg-gradient-to-t from-blue-600 via-blue-500 to-cyan-400" style="height: 0%"></div>
                             <div class="absolute inset-0 flex flex-col items-center justify-center z-10 pointer-events-none">
-                                <span id="water-percent-label" class="text-xl font-extrabold text-slate-800 dark:text-white drop-shadow-sm">%0</span>
-                                <span class="text-[10px] font-medium text-slate-600 dark:text-slate-200">Tamamlandı</span>
+                                <span id="water-percent-label" class="text-xl font-extrabold text-slate-800 dark:text-white drop-shadow-sm tabular-nums">%0</span>
+                                <span class="text-[10px] font-semibold text-slate-600 dark:text-slate-200">Tamamlandı</span>
                             </div>
                         </div>
 
@@ -264,10 +401,10 @@
                         <div class="flex-1 space-y-3 min-w-0">
                             <div>
                                 <div class="flex items-baseline gap-1.5">
-                                    <span id="water-current-liters" class="text-3xl font-extrabold text-blue-600 dark:text-blue-400">0.00</span>
+                                    <span id="water-current-liters" class="text-3xl font-extrabold text-blue-600 dark:text-blue-400 tabular-nums">0.00</span>
                                     <span class="text-sm font-medium text-slate-500">Litre içildi</span>
                                 </div>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                                     Kalan miktar: <strong id="water-remaining-liters" class="text-slate-700 dark:text-slate-300">4.00 L</strong>
                                 </p>
                             </div>
@@ -282,16 +419,16 @@
 
                 <!-- Hızlı Su Ekleme Butonları -->
                 <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
-                    <button type="button" onclick="addWater(240)" class="min-h-[54px] py-2 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/10 dark:hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 font-semibold text-xs transition flex flex-col items-center justify-center gap-0.5 border border-blue-200/60 dark:border-blue-500/20">
-                        <span>+240 ml</span>
+                    <button type="button" onclick="addWater(240)" class="min-h-[54px] py-2 px-2 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/10 dark:hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 font-semibold text-xs transition flex flex-col items-center justify-center gap-0.5 border border-blue-200/60 dark:border-blue-500/20 active:scale-95">
+                        <span class="tabular-nums">+240 ml</span>
                         <span class="text-[10px] font-normal opacity-75">Ofis Bardağı</span>
                     </button>
-                    <button type="button" onclick="addWater(500)" class="min-h-[54px] py-2 px-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition flex flex-col items-center justify-center gap-0.5 shadow-md shadow-blue-500/20">
-                        <span>+500 ml</span>
+                    <button type="button" onclick="addWater(500)" class="min-h-[54px] py-2 px-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition flex flex-col items-center justify-center gap-0.5 shadow-md shadow-blue-500/20 active:scale-95">
+                        <span class="tabular-nums">+500 ml</span>
                         <span class="text-[10px] font-normal opacity-90">1 Şişe</span>
                     </button>
-                    <button type="button" onclick="addWater(1000)" class="min-h-[54px] py-2 px-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 font-semibold text-xs transition flex flex-col items-center justify-center gap-0.5 border border-cyan-200/60 dark:border-cyan-500/20">
-                        <span>+1.0 L</span>
+                    <button type="button" onclick="addWater(1000)" class="min-h-[54px] py-2 px-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 font-semibold text-xs transition flex flex-col items-center justify-center gap-0.5 border border-cyan-200/60 dark:border-cyan-500/20 active:scale-95">
+                        <span class="tabular-nums">+1.0 L</span>
                         <span class="text-[10px] font-normal opacity-75">Büyük Matara</span>
                     </button>
                 </div>
@@ -307,7 +444,7 @@
                             </div>
                             <div>
                                 <h2 class="font-bold text-base">Haftalık Yürüyüş Takibi</h2>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">Günlük Hedef: <span id="walk-goal-text" class="font-semibold text-slate-700 dark:text-slate-200">5.0</span> km</p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">Günlük Hedef: <span id="walk-goal-text" class="font-semibold text-slate-700 dark:text-slate-200">5.0</span> km</p>
                             </div>
                         </div>
 
@@ -325,7 +462,7 @@
                                 </button>
                             </div>
 
-                            <div class="text-right pl-1">
+                            <div class="text-right pl-1 tabular-nums">
                                 <div class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 leading-tight" id="weekly-walk-total">0.0 km</div>
                                 <div class="text-[11px] text-slate-500 dark:text-slate-400"><span id="weekly-steps-total">0</span> adım</div>
                             </div>
@@ -343,7 +480,7 @@
                             <i data-lucide="clock" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
                             <span id="walk-routine-text" class="leading-relaxed">17:30 sonrası akşam yürüyüşü rutinin için hazır!</span>
                         </div>
-                        <span id="walk-compensation-badge" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 self-start sm:self-auto">
+                        <span id="walk-compensation-badge" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-white/90 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0 self-start sm:self-auto tabular-nums">
                             Haftalık Hedef: 35.0 km
                         </span>
                     </div>
@@ -372,10 +509,10 @@
             </div>
         </section>
 
-        <!-- 3. Egzersiz Türleri Takibi ve Kilo Takibi -->
+        <!-- 3. EGZERSİZ TÜRLERİ TAKİBİ VE KİLO TAKİBİ -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-            <!-- EGZERSİZ TÜRLERİ TAKİBİ (6 Kolon) -->
+            <!-- APPLE WATCH EGZERSİZ GÜNLÜĞÜ (6 Kolon) -->
             <div class="lg:col-span-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm stat-card flex flex-col">
                 <div class="flex items-center justify-between gap-2 mb-4">
                     <div class="flex items-center gap-2.5">
@@ -384,15 +521,15 @@
                         </div>
                         <div>
                             <h2 class="font-bold text-base">Apple Watch Egzersiz Günlüğü</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Toplam Süre: <strong id="total-exercise-mins" class="text-purple-600 dark:text-purple-400">0 dk</strong> • Aktif Kalori: <strong id="total-exercise-cals" class="text-rose-600 dark:text-rose-400">0 kcal</strong></p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">Toplam Süre: <strong id="total-exercise-mins" class="text-purple-600 dark:text-purple-400">0 dk</strong> • Aktif Kalori: <strong id="total-exercise-cals" class="text-rose-600 dark:text-rose-400">0 kcal</strong></p>
                         </div>
                     </div>
-                    <button type="button" onclick="openCustomExerciseModal()" class="text-xs font-medium text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="openCustomExerciseModal()" class="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-500/10 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 shrink-0">
                         <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Yeni Tür
                     </button>
                 </div>
 
-                <!-- Egzersiz Ekleme Formu (Apple Watch Verileri) -->
+                <!-- Egzersiz Ekleme Formu -->
                 <form id="exercise-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 items-end">
                     <div class="sm:col-span-6 min-w-0">
                         <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5 truncate">Antrenman Türü</label>
@@ -443,19 +580,19 @@
                             </div>
                             <div>
                                 <h2 class="font-bold text-base">Kilo & Değişim Grafiği</h2>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">
-                                    Güncel: <strong id="current-weight-display" class="text-slate-800 dark:text-slate-200">110.0 kg</strong> • 
+                                <p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                                    Güncel: <strong id="current-weight-display" class="text-slate-800 dark:text-slate-200">110.0 kg</strong> •
                                     Hedef: <strong id="target-weight-display" class="text-amber-600 dark:text-amber-400">98.0 kg</strong>
                                 </p>
                             </div>
                         </div>
-                        <div id="weight-diff-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                        <div id="weight-diff-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0 tabular-nums">
                             Başlangıç: 110.0 kg
                         </div>
                     </div>
 
                     <!-- Grafik Alanı -->
-                    <div class="relative h-52 w-full my-2">
+                    <div class="relative h-56 w-full my-2">
                         <canvas id="weightChart"></canvas>
                     </div>
                 </div>
@@ -477,10 +614,9 @@
                     </div>
                 </form>
             </div>
-
         </section>
 
-        <!-- 3.5 Günlük Adım ve Egzersiz Çizgi Grafiği -->
+        <!-- 3.5 GÜNLÜK ADIM & EGZERSİZ ÇİZGİ GRAFİĞİ -->
         <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm stat-card">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div class="flex items-center gap-2.5">
@@ -495,7 +631,7 @@
                     </div>
                 </div>
 
-                <!-- Dönem Seçici (Son 7 Gün / Son 14 Gün / Son 30 Gün) -->
+                <!-- Dönem Seçici -->
                 <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
                     <button type="button" onclick="setActivityChartRange(7)" id="act-range-7" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm">
                         Son 7 Gün
@@ -509,13 +645,12 @@
                 </div>
             </div>
 
-            <!-- Çizgi Grafik Alanı -->
             <div class="relative h-64 w-full">
                 <canvas id="activityLineChart"></canvas>
             </div>
         </section>
 
-        <!-- 4. Mesafe Yolculuğu & Kilometre Taşları -->
+        <!-- 4. MESAFE YOLCULUĞU & KİLOMETRE TAŞLARI -->
         <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div class="flex items-center gap-2.5">
@@ -524,12 +659,12 @@
                     </div>
                     <div>
                         <h2 class="font-bold text-base">Toplam Mesafe Yolculuğun & Kilometre Taşları</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                             Tüm zamanlar toplam yürüyüşün: <strong id="all-time-km-display" class="text-cyan-600 dark:text-cyan-400">0.0 km</strong> • Bir sonraki hedef: <strong id="next-milestone-name" class="text-slate-700 dark:text-slate-200">Boğaziçi Köprüsü (1.5 km)</strong>
                         </p>
                     </div>
                 </div>
-                <span id="milestone-remaining-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-500/20 shrink-0">
+                <span id="milestone-remaining-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-200/60 dark:border-cyan-500/20 shrink-0 tabular-nums">
                     Kalan: 1.5 km
                 </span>
             </div>
@@ -538,22 +673,21 @@
                 <!-- JS ile kilometre taşları oluşturulacak -->
             </div>
         </section>
-
     </main>
 
     <!-- Alt Bilgi (Footer) -->
     <footer class="border-t border-slate-200/80 dark:border-slate-800 py-4 px-4 text-center text-xs text-slate-400">
-        Verileriniz tarayıcınızın yerel hafızasında (LocalStorage) güvenle saklanır.
+        FitRitim • Verileriniz tarayıcınızın yerel hafızasında (LocalStorage) güvenle saklanır.
     </footer>
 
     <!-- MODAL 1: Hedefler & Profil Modalı -->
-    <div id="goals-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+    <div id="goals-modal" onclick="handleBackdropClick(event, 'goals-modal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="modal-panel bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="font-bold text-lg flex items-center gap-2">
                     <i data-lucide="target" class="w-5 h-5 text-emerald-500"></i> Profil & Hedef Ayarları
                 </h3>
-                <button type="button" onclick="closeModal('goals-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                <button type="button" onclick="closeModal('goals-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -561,11 +695,11 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Boyunuz (Metre)</label>
-                        <input type="number" step="0.01" min="1.00" max="2.50" id="goal-height-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                        <input type="number" step="0.01" min="1.00" max="2.50" id="goal-height-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Hedef Kilo (kg)</label>
-                        <input type="number" step="0.1" min="20" max="300" id="goal-weight-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                        <input type="number" step="0.1" min="20" max="300" id="goal-weight-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
                 </div>
                 <div>
@@ -575,16 +709,16 @@
                             <i data-lucide="calculator" class="w-3 h-3"></i> Kilo & Boya Göre Hesapla
                         </button>
                     </div>
-                    <input type="number" step="0.05" min="0.5" max="10" id="goal-water-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                    <input type="number" step="0.05" min="0.5" max="10" id="goal-water-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <p class="text-[11px] text-slate-400 mt-1">110 kg ve 2.03 m için önerilen miktar: <strong>4.00 Litre</strong></p>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Günlük Yürüyüş Hedefi (km)</label>
-                    <input type="number" step="0.5" min="0.5" max="50" id="goal-walk-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                    <input type="number" step="0.5" min="0.5" max="50" id="goal-walk-input" required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Su Hatırlatma Sıklığı (Dakika)</label>
-                    <select id="goal-water-interval-input" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                    <select id="goal-water-interval-input" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         <option value="30">Her 30 dakikada bir</option>
                         <option value="45">Her 45 dakikada bir</option>
                         <option value="60" selected>Her 60 dakikada bir (Önerilen)</option>
@@ -592,7 +726,7 @@
                     </select>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('goals-modal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition">İptal</button>
+                    <button type="button" onclick="closeModal('goals-modal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">İptal</button>
                     <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">Kaydet</button>
                 </div>
             </form>
@@ -600,42 +734,42 @@
     </div>
 
     <!-- MODAL 2: Yeni Egzersiz Türü Ekleme Modalı -->
-    <div id="custom-exercise-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+    <div id="custom-exercise-modal" onclick="handleBackdropClick(event, 'custom-exercise-modal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="modal-panel bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="font-bold text-lg flex items-center gap-2">
                     <i data-lucide="plus-circle" class="w-5 h-5 text-purple-500"></i> Yeni Apple Watch Antrenman Türü
                 </h3>
-                <button type="button" onclick="closeModal('custom-exercise-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                <button type="button" onclick="closeModal('custom-exercise-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
             <form id="custom-exercise-form" class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Antrenman Adı</label>
-                    <input type="text" id="custom-ex-name" placeholder="Örn: Merdiven Çıkma, Kürek, Kick Boks..." required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm">
+                    <input type="text" id="custom-ex-name" placeholder="Örn: Merdiven Çıkma, Kürek, Kick Boks..." required class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('custom-exercise-modal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 transition">İptal</button>
+                    <button type="button" onclick="closeModal('custom-exercise-modal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">İptal</button>
                     <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-700 text-white transition">Türü Ekle</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL 3: Veri Yönetimi (Yedekle / İçe Aktar / Sıfırla) Modalı -->
-    <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+    <!-- MODAL 3: Veri Yönetimi Modalı -->
+    <div id="data-modal" onclick="handleBackdropClick(event, 'data-modal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="modal-panel bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="font-bold text-lg flex items-center gap-2">
                     <i data-lucide="database" class="w-5 h-5 text-blue-500"></i> Veri Yönetimi (LocalStorage)
                 </h3>
-                <button type="button" onclick="closeModal('data-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                <button type="button" onclick="closeModal('data-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
-                Tüm verileriniz tarayıcınızda saklanır. Cihaz değiştirirken verilerinizi JSON dosyası olarak dışa aktarabilir veya geri yükleyebilirsiniz.
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
+                Tüm verileriniz tarayıcınızda saklanır. Cihaz değiştirirken verilerinizi JSON dosyası olarak dışa aktarabilir veya yedekten geri yükleyebilirsiniz.
             </p>
             <div class="space-y-3">
                 <button type="button" onclick="exportData()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
@@ -656,7 +790,9 @@
 
     <!-- UYGULAMA JAVASCRIPT KODLARI -->
     <script>
-        // --- 1. SABİTLER VE BAŞLANGIÇ VERİLERİ ---
+        // =========================================================================
+        // 1. SABİTLER, TARİH YARDIMCILARI VE BAŞLANGIÇ DURUMU
+        // =========================================================================
         const STORAGE_KEY = 'fitritim_health_tracker_v2';
 
         const MOTIVATION_QUOTES = [
@@ -765,8 +901,13 @@
         let activityLineChartInstance = null;
         let activityChartDays = 7;
         let resetConfirmStage = false;
+        let bannerDismissed = false;
+        let waterReminderTimer = null;
+        let generatedLogoPngUrl = '';
 
-        // --- 2. YARDIMCI TARİH VE DEPOLAMA FONKSİYONLARI ---
+        // =========================================================================
+        // 2. DEPOLAMA (LOCALSTORAGE) VE SERİ (STREAK) YÖNETİMİ
+        // =========================================================================
         function saveState() {
             try {
                 updateStreak();
@@ -799,7 +940,6 @@
                         });
                         delete appState.weeklyWalk;
                     }
-
                     if (!appState.weights || appState.weights.length === 0) {
                         appState.weights = [{ date: getTodayStr(), weight: 110.0 }];
                     }
@@ -831,11 +971,275 @@
             }
         }
 
-        // --- 3. BİLDİRİM (TOAST) VE MODAL KONTROLLERİ ---
+        // =========================================================================
+        // 3. GELİŞMİŞ TARAYICI BİLDİRİM YÖNETİCİSİ & SAYFA İÇİ FALLBACK
+        // =========================================================================
+        function getBrowserNotificationStatus() {
+            if (typeof window === 'undefined' || !('Notification' in window) || !window.isSecureContext) {
+                return 'unsupported';
+            }
+            return Notification.permission; // 'granted' | 'denied' | 'default'
+        }
+
+        function showNotificationBanner(type) {
+            const banner = document.getElementById('notification-status-banner');
+            const iconWrap = document.getElementById('notif-banner-icon-wrap');
+            const icon = document.getElementById('notif-banner-icon');
+            const title = document.getElementById('notif-banner-title');
+            const message = document.getElementById('notif-banner-message');
+            if (!banner || bannerDismissed) return;
+
+            if (type === 'unsupported') {
+                banner.className = 'rounded-2xl border p-4 shadow-sm transition-all bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200';
+                iconWrap.className = 'w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0';
+                icon.setAttribute('data-lucide', 'bell-off');
+                title.textContent = 'Tarayıcı Bildirimi Desteklenmiyor';
+                message.textContent = 'Tarayıcı bildirimi desteklenmiyor veya bu ortamda kullanılamıyor. Hatırlatmalar sayfa içi görsel ve sesli bildirim olarak çalışacaktır.';
+                banner.classList.remove('hidden');
+            } else if (type === 'denied') {
+                banner.className = 'rounded-2xl border p-4 shadow-sm transition-all bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-900 dark:text-rose-200';
+                iconWrap.className = 'w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0';
+                icon.setAttribute('data-lucide', 'alert-triangle');
+                title.textContent = 'Tarayıcı Bildirim İzni Verilmedi';
+                message.textContent = 'Tarayıcı bildirim izni verilmedi. Masaüstü bildirimi alabilmek için tarayıcı ayarlarından bu site için bildirim iznini açmalısınız. Şu an sayfa içi hatırlatma kullanılıyor.';
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function dismissNotificationBanner() {
+            bannerDismissed = true;
+            const banner = document.getElementById('notification-status-banner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function playWaterDropSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.14, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.26);
+            } catch (e) {}
+        }
+
+        function showInAppWaterReminderCard(title, body, statusNote = '') {
+            const container = document.getElementById('in-app-reminder-container');
+            if (!container) return;
+
+            const cardId = 'rem-' + Date.now();
+            const card = document.createElement('div');
+            card.id = cardId;
+            card.className = 'pointer-events-auto rounded-2xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-500/40 shadow-2xl shadow-blue-900/15 p-4 transition-all duration-300 transform translate-x-6 opacity-0';
+            card.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <i data-lucide="droplets" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-xs font-bold text-slate-900 dark:text-white">${title}</h4>
+                            <button type="button" onclick="document.getElementById('${cardId}')?.remove()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">${body}</p>
+                        ${statusNote ? `<p class="text-[11px] font-medium text-amber-600 dark:text-amber-400 mt-1.5 flex items-center gap-1"><i data-lucide="info" class="w-3 h-3 shrink-0"></i> ${statusNote}</p>` : ''}
+                        <div class="flex items-center gap-2 mt-3">
+                            <button type="button" onclick="addWater(240); document.getElementById('${cardId}')?.remove();" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition flex items-center gap-1 shadow-sm">
+                                <i data-lucide="check" class="w-3.5 h-3.5"></i> +240 ml İçtim
+                            </button>
+                            <button type="button" onclick="document.getElementById('${cardId}')?.remove()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium transition">
+                                Kapat
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(card);
+            if (window.lucide) lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                card.classList.remove('translate-x-6', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                if (document.getElementById(cardId)) {
+                    card.classList.add('opacity-0', 'translate-x-6');
+                    setTimeout(() => card.remove(), 300);
+                }
+            }, 9000);
+        }
+
+        function triggerWaterNotification(isTest = false) {
+            const goalMl = appState.goals.waterLiters * 1000;
+            const remainingLiters = Math.max(0, (goalMl - appState.water.ml) / 1000).toFixed(2);
+
+            if (!isTest && appState.water.ml >= goalMl) return;
+
+            playWaterDropSound();
+
+            const title = isTest ? 'FitRitim Test Bildirimi 💧' : 'Su İçme Vakti! 💧';
+            const body = appState.water.ml >= goalMl
+                ? 'Bugünkü su hedefine zaten ulaştın, harikasın!'
+                : `Günlük hedefine ulaşmak için ${remainingLiters} L suyun kaldı. Şimdi bir ofis bardağı (+240 ml) içmeye ne dersin?`;
+
+            const status = getBrowserNotificationStatus();
+            let statusNote = '';
+
+            if (status === 'unsupported') {
+                statusNote = 'Tarayıcı bildirimi desteklenmiyor (Sayfa içi bildirim gösterildi).';
+                bannerDismissed = false;
+                showNotificationBanner('unsupported');
+                showToast('Tarayıcı bildirimi desteklenmiyor. Sayfa içi hatırlatma gönderildi.', 'warning');
+            } else if (status === 'denied') {
+                statusNote = 'Tarayıcı bildirim izni verilmedi (Sayfa içi bildirim gösterildi).';
+                bannerDismissed = false;
+                showNotificationBanner('denied');
+                showToast('Tarayıcı bildirim izni verilmedi. Sayfa içi hatırlatma gönderildi.', 'warning');
+            } else if (status === 'granted') {
+                try {
+                    new Notification(title, {
+                        body: body,
+                        icon: generatedLogoPngUrl || undefined
+                    });
+                } catch (err) {
+                    console.error('Masaüstü bildirimi gönderilemedi:', err);
+                    statusNote = 'Masaüstü bildirimi engellendi; sayfa içi bildirim kullanıldı.';
+                }
+            } else {
+                statusNote = 'Masaüstü bildirimi için üst menüden izin verebilirsiniz.';
+            }
+
+            showInAppWaterReminderCard(title, body, statusNote);
+            updateWaterReminderUI();
+        }
+
+        async function sendTestWaterNotification() {
+            const status = getBrowserNotificationStatus();
+            if (status === 'default') {
+                try {
+                    const perm = await Notification.requestPermission();
+                    if (perm === 'denied') {
+                        bannerDismissed = false;
+                        showNotificationBanner('denied');
+                    }
+                } catch (e) {}
+            }
+            triggerWaterNotification(true);
+        }
+
+        function startWaterReminderScheduler() {
+            if (waterReminderTimer) {
+                clearInterval(waterReminderTimer);
+                waterReminderTimer = null;
+            }
+            if (appState.waterReminder?.enabled) {
+                const mins = appState.waterReminder.intervalMinutes || 60;
+                waterReminderTimer = setInterval(() => {
+                    triggerWaterNotification(false);
+                }, mins * 60 * 1000);
+            }
+            updateWaterReminderUI();
+        }
+
+        function updateWaterReminderUI() {
+            const btn = document.getElementById('water-reminder-btn');
+            const label = document.getElementById('water-reminder-label');
+            const icon = document.getElementById('water-bell-icon');
+            if (!btn || !label || !icon) return;
+
+            const status = getBrowserNotificationStatus();
+            const isEnabled = appState.waterReminder?.enabled;
+            const mins = appState.waterReminder?.intervalMinutes || 60;
+
+            if (status === 'unsupported') {
+                btn.className = 'h-10 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30 transition flex items-center gap-2 text-xs font-semibold shrink-0';
+                label.textContent = isEnabled ? `Bildirim Yok • ${mins} dk` : 'Bildirim Yok';
+                icon.setAttribute('data-lucide', 'bell-off');
+                showNotificationBanner('unsupported');
+            } else if (status === 'denied') {
+                btn.className = 'h-10 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-500/30 transition flex items-center gap-2 text-xs font-semibold shrink-0';
+                label.textContent = isEnabled ? `İzin Verilmedi • ${mins} dk` : 'İzin Verilmedi';
+                icon.setAttribute('data-lucide', 'alert-triangle');
+                showNotificationBanner('denied');
+            } else if (isEnabled) {
+                btn.className = 'h-10 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition flex items-center gap-2 text-xs font-semibold shrink-0 shadow-sm shadow-blue-500/20';
+                label.textContent = `Su Bildirimi: ${mins} dk`;
+                icon.setAttribute('data-lucide', 'bell-ring');
+                showNotificationBanner('ok');
+            } else {
+                btn.className = 'h-10 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-500/30 transition flex items-center gap-2 text-xs font-semibold shrink-0';
+                label.textContent = 'Su Bildirimi: Kapalı';
+                icon.setAttribute('data-lucide', 'bell');
+                showNotificationBanner('ok');
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function toggleWaterReminder() {
+            const status = getBrowserNotificationStatus();
+            const mins = appState.waterReminder?.intervalMinutes || 60;
+
+            if (!appState.waterReminder.enabled) {
+                if (status === 'unsupported') {
+                    bannerDismissed = false;
+                    showNotificationBanner('unsupported');
+                    showToast('Tarayıcı bildirimi desteklenmiyor. Sayfa içi görsel ve sesli hatırlatma aktif edildi.', 'warning');
+                } else if (status === 'denied') {
+                    bannerDismissed = false;
+                    showNotificationBanner('denied');
+                    showToast('Tarayıcı bildirim izni verilmedi. Sayfa içi hatırlatma aktif edildi.', 'warning');
+                } else if (status === 'default') {
+                    try {
+                        const permission = await Notification.requestPermission();
+                        if (permission === 'denied') {
+                            bannerDismissed = false;
+                            showNotificationBanner('denied');
+                            showToast('Tarayıcı bildirim izni verilmedi. Sayfa içi hatırlatma aktif edildi.', 'warning');
+                        } else if (permission === 'granted') {
+                            showToast(`Su hatırlatıcısı açıldı! Her ${mins} dakikada bir masaüstü bildirimi alacaksın. 💧`, 'success');
+                        } else {
+                            showToast(`Su hatırlatıcısı sayfa içi olarak açıldı (${mins} dk).`, 'info');
+                        }
+                    } catch (e) {
+                        showToast(`Su hatırlatıcısı sayfa içi olarak açıldı (${mins} dk).`, 'info');
+                    }
+                } else {
+                    showToast(`Su hatırlatıcısı açıldı! Her ${mins} dakikada bir bildirim alacaksın. 💧`, 'success');
+                }
+
+                appState.waterReminder.enabled = true;
+                playWaterDropSound();
+            } else {
+                appState.waterReminder.enabled = false;
+                showToast('Su hatırlatıcısı kapatıldı.', 'info');
+            }
+
+            saveState();
+            startWaterReminderScheduler();
+        }
+
+        // =========================================================================
+        // 4. TOAST VE MODAL YÖNETİMİ
+        // =========================================================================
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            
+
             const colors = {
                 success: 'bg-emerald-600 text-white',
                 info: 'bg-blue-600 text-white',
@@ -845,7 +1249,7 @@
 
             toast.className = `${colors[type] || colors.success} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
             toast.innerHTML = `<span>${message}</span>`;
-            
+
             container.appendChild(toast);
             requestAnimationFrame(() => {
                 toast.classList.remove('translate-y-2', 'opacity-0');
@@ -854,7 +1258,7 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 3000);
+            }, 3500);
         }
 
         function openModal(id) {
@@ -874,6 +1278,19 @@
                 if (window.lucide) lucide.createIcons();
             }
         }
+
+        function handleBackdropClick(e, id) {
+            if (e.target.id === id) closeModal(id);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                ['goals-modal', 'custom-exercise-modal', 'data-modal'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && !el.classList.contains('hidden')) closeModal(id);
+                });
+            }
+        });
 
         function openGoalsModal() {
             document.getElementById('goal-height-input').value = (appState.profile?.heightMeters || 2.03).toFixed(2);
@@ -900,9 +1317,9 @@
             openModal('data-modal');
         }
 
-        // --- UYGULAMA LOGOSU & TARAYICI İKONU OLUŞTURUCU ---
-        let generatedLogoPngUrl = '';
-
+        // =========================================================================
+        // 5. UYGULAMA LOGOSU, TEMA VE MOTİVASYON
+        // =========================================================================
         function initAppBrandingAndIcons() {
             try {
                 const canvas = document.createElement('canvas');
@@ -954,12 +1371,9 @@
                 const appleIcon = document.getElementById('dynamic-apple-icon');
                 if (fav) fav.href = generatedLogoPngUrl;
                 if (appleIcon) appleIcon.href = generatedLogoPngUrl;
-            } catch (e) {
-                console.error('Logo oluşturma hatası:', e);
-            }
+            } catch (e) {}
         }
 
-        // --- 4. TEMA VE MOTİVASYON SÖZLERİ ---
         function applyTheme() {
             const html = document.documentElement;
             const darkIcon = document.getElementById('theme-icon-dark');
@@ -987,116 +1401,58 @@
             saveState();
         }
 
-        // --- 5. SU TAKİBİ VE MASAÜSTÜ BİLDİRİM İŞLEMLERİ ---
-        let waterReminderTimer = null;
-
-        function playWaterDropSound() {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(520, ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.14);
-                gain.gain.setValueAtTime(0.15, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.26);
-            } catch (e) {}
-        }
-
-        function triggerWaterNotification(isTest = false) {
+        // =========================================================================
+        // 6. EXECUTIVE KPI ŞERİDİ RENDER
+        // =========================================================================
+        function renderExecutiveKPIs() {
+            // 1. Su KPI
             const goalMl = appState.goals.waterLiters * 1000;
-            const remainingLiters = Math.max(0, (goalMl - appState.water.ml) / 1000).toFixed(2);
+            const waterLiters = (appState.water.ml / 1000).toFixed(2);
+            const waterPct = Math.min(100, Math.round((appState.water.ml / goalMl) * 100));
+            document.getElementById('kpi-water-liters').textContent = `${waterLiters} L`;
+            document.getElementById('kpi-water-pct').textContent = `%${waterPct}`;
+            document.getElementById('kpi-water-goal').textContent = appState.goals.waterLiters.toFixed(2);
 
-            if (!isTest && appState.water.ml >= goalMl) return;
+            // 2. Haftalık Yürüyüş KPI
+            const currentWeekDates = getWeekDates(0);
+            const weeklyKm = currentWeekDates.reduce((acc, d) => acc + (appState.walkHistory[d.dateStr]?.km || 0), 0);
+            const weeklyGoal = appState.goals.dailyWalkKm * 7;
+            const walkPct = Math.min(100, Math.round((weeklyKm / weeklyGoal) * 100));
+            document.getElementById('kpi-walk-km').textContent = `${weeklyKm.toFixed(1)} km`;
+            document.getElementById('kpi-walk-pct').textContent = `%${walkPct}`;
+            document.getElementById('kpi-walk-goal').textContent = weeklyGoal.toFixed(1);
 
-            playWaterDropSound();
-            const title = isTest ? 'FitRitim Test Bildirimi 💧' : 'Su İçme Vakti! 💧';
-            const body = appState.water.ml >= goalMl
-                ? 'Bugünkü su hedefine zaten ulaştın, harikasın!'
-                : `Günlük hedefine ulaşmak için ${remainingLiters} L suyun kaldı. Şimdi bir ofis bardağı (+240 ml) içmeye ne dersin?`;
+            // 3. Aktif Kalori KPI
+            const totalCals = appState.exercises.reduce((sum, ex) => sum + (ex.calories || 0), 0);
+            document.getElementById('kpi-cal-total').textContent = totalCals.toLocaleString('tr-TR');
+            document.getElementById('kpi-ex-count').textContent = appState.exercises.length;
 
-            showToast(body, 'info');
+            // 4. VKİ (BMI) KPI
+            const latestWeight = appState.weights.length > 0 ? appState.weights[appState.weights.length - 1].weight : 110.0;
+            const heightM = appState.profile?.heightMeters || 2.03;
+            const bmi = latestWeight / (heightM * heightM);
+            document.getElementById('kpi-bmi-value').textContent = bmi.toFixed(1);
+            document.getElementById('kpi-bmi-sub').textContent = `${latestWeight.toFixed(1)} kg • ${heightM.toFixed(2)} m`;
 
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try {
-                    new Notification(title, {
-                        body: body,
-                        icon: generatedLogoPngUrl || undefined
-                    });
-                } catch (err) {
-                    console.error('Bildirim gönderilemedi:', err);
-                }
-            }
-        }
-
-        function sendTestWaterNotification() {
-            if ('Notification' in window && Notification.permission === 'default') {
-                Notification.requestPermission().then(() => triggerWaterNotification(true));
+            const bmiBadge = document.getElementById('kpi-bmi-badge');
+            if (bmi < 18.5) {
+                bmiBadge.textContent = 'Zayıf';
+                bmiBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300';
+            } else if (bmi < 25) {
+                bmiBadge.textContent = 'Normal';
+                bmiBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300';
+            } else if (bmi < 30) {
+                bmiBadge.textContent = 'Fazla Kilolu';
+                bmiBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300';
             } else {
-                triggerWaterNotification(true);
+                bmiBadge.textContent = 'Obez';
+                bmiBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300';
             }
         }
 
-        function startWaterReminderScheduler() {
-            if (waterReminderTimer) {
-                clearInterval(waterReminderTimer);
-                waterReminderTimer = null;
-            }
-            if (appState.waterReminder?.enabled) {
-                const mins = appState.waterReminder.intervalMinutes || 60;
-                waterReminderTimer = setInterval(() => {
-                    triggerWaterNotification(false);
-                }, mins * 60 * 1000);
-            }
-            updateWaterReminderUI();
-        }
-
-        function updateWaterReminderUI() {
-            const btn = document.getElementById('water-reminder-btn');
-            const label = document.getElementById('water-reminder-label');
-            const icon = document.getElementById('water-bell-icon');
-            if (!btn || !label || !icon) return;
-
-            const isEnabled = appState.waterReminder?.enabled;
-            const mins = appState.waterReminder?.intervalMinutes || 60;
-
-            if (isEnabled) {
-                btn.className = 'h-10 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition flex items-center gap-1.5 text-xs font-semibold shrink-0 shadow-sm shadow-blue-500/20';
-                label.textContent = `Su Bildirimi: ${mins} dk`;
-                icon.setAttribute('data-lucide', 'bell-ring');
-            } else {
-                btn.className = 'h-10 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 dark:hover:bg-blue-500/25 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-500/30 transition flex items-center gap-1.5 text-xs font-semibold shrink-0';
-                label.textContent = 'Su Bildirimi: Kapalı';
-                icon.setAttribute('data-lucide', 'bell');
-            }
-        }
-
-        async function toggleWaterReminder() {
-            if (!appState.waterReminder.enabled) {
-                if ('Notification' in window) {
-                    const permission = await Notification.requestPermission();
-                    if (permission !== 'granted') {
-                        showToast('Tarayıcı bildirim izni verilmedi. Sayfa içi sesli hatırlatma aktif edilecek.', 'warning');
-                    }
-                }
-                appState.waterReminder.enabled = true;
-                const mins = appState.waterReminder.intervalMinutes || 60;
-                showToast(`Su hatırlatıcısı açıldı! Her ${mins} dakikada bir bildirim alacaksın. 💧`, 'success');
-                playWaterDropSound();
-            } else {
-                appState.waterReminder.enabled = false;
-                showToast('Su hatırlatıcısı kapatıldı.', 'info');
-            }
-            saveState();
-            startWaterReminderScheduler();
-        }
-
+        // =========================================================================
+        // 7. SU TAKİBİ İŞLEMLERİ
+        // =========================================================================
         function addWater(amountMl) {
             const today = getTodayStr();
             if (appState.water.date !== today) {
@@ -1111,6 +1467,16 @@
             } else {
                 showToast(`+${amountMl} ml su eklendi!`, 'info');
             }
+        }
+
+        function undoWater() {
+            if (appState.water.ml <= 0) {
+                showToast('Geri alınacak su kaydı yok.', 'info');
+                return;
+            }
+            appState.water.ml = Math.max(0, appState.water.ml - 240);
+            saveState();
+            showToast('-240 ml geri alındı.', 'info');
         }
 
         function resetTodayWater() {
@@ -1148,8 +1514,8 @@
                 const isFilled = i < filledGlasses;
                 const glass = document.createElement('div');
                 glass.className = `w-5 h-6 rounded-b-md border transition-all duration-300 ${
-                    isFilled 
-                        ? 'bg-blue-500 border-blue-600 shadow-sm shadow-blue-500/30 scale-105' 
+                    isFilled
+                        ? 'bg-blue-500 border-blue-600 shadow-sm shadow-blue-500/30 scale-105'
                         : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 opacity-50'
                 }`;
                 glass.title = `${(i + 1) * 240} ml`;
@@ -1157,7 +1523,9 @@
             }
         }
 
-        // --- 6. HAFTALIK YÜRÜYÜŞ İŞLEMLERİ ---
+        // =========================================================================
+        // 8. HAFTALIK YÜRÜYÜŞ İŞLEMLERİ
+        // =========================================================================
         function changeWalkWeek(delta) {
             selectedWalkWeekOffset += delta;
             const weekDays = getWeekDates(selectedWalkWeekOffset);
@@ -1189,7 +1557,7 @@
             const dateStr = document.getElementById('walk-date-input').value;
             const kmVal = parseFloat(document.getElementById('walk-km-input').value);
             const stepsInput = document.getElementById('walk-steps-input').value;
-            
+
             if (!dateStr || isNaN(kmVal) || kmVal <= 0) return;
 
             const stepsVal = stepsInput ? parseInt(stepsInput, 10) : Math.round(kmVal * 1250);
@@ -1264,29 +1632,29 @@
                 };
 
                 col.innerHTML = `
-                    <div class="flex items-center gap-0.5 h-4">
+                    <div class="flex items-center gap-0.5 h-4 tabular-nums">
                         <span class="text-[10px] font-bold ${isGoalMet ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}">
                             ${dayData.km > 0 ? dayData.km + 'k' : '-'}
                         </span>
                         ${dayData.km > 0 ? `<button type="button" onclick="clearSingleDayWalk('${dayInfo.dateStr}', '${dayInfo.shortDate}', event)" class="opacity-0 group-hover:opacity-100 text-rose-500 hover:text-rose-600 text-[10px] font-bold px-0.5 transition" title="Günü Sıfırla">×</button>` : ''}
                     </div>
                     <div class="w-full max-w-[40px] h-28 rounded-xl bg-slate-100 dark:bg-slate-800 p-1 flex items-end relative overflow-hidden border-2 transition-all ${
-                        isSelected 
-                            ? 'border-emerald-500 ring-2 ring-emerald-500/20' 
-                            : isToday 
-                                ? 'border-emerald-300 dark:border-emerald-700' 
+                        isSelected
+                            ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                            : isToday
+                                ? 'border-emerald-300 dark:border-emerald-700'
                                 : 'border-transparent'
                     }">
                         <div class="w-full rounded-lg transition-all duration-500 ${
-                            isGoalMet 
-                                ? 'bg-gradient-to-t from-emerald-600 to-teal-400' 
+                            isGoalMet
+                                ? 'bg-gradient-to-t from-emerald-600 to-teal-400'
                                 : 'bg-emerald-500/60 dark:bg-emerald-500/50'
                         }" style="height: ${dayData.km > 0 ? Math.max(8, percent) : 0}%"></div>
                     </div>
                     <div class="flex flex-col items-center leading-tight mt-0.5">
                         <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md ${
-                            isToday 
-                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' 
+                            isToday
+                                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
                                 : 'text-slate-600 dark:text-slate-300'
                         }">
                             ${dayInfo.dayName}
@@ -1309,9 +1677,7 @@
             const routineEl = document.getElementById('walk-routine-text');
             const compBadge = document.getElementById('walk-compensation-badge');
             const now = new Date();
-            const hour = now.getHours();
-            const min = now.getMinutes();
-            const currentMinutes = hour * 60 + min;
+            const currentMinutes = now.getHours() * 60 + now.getMinutes();
             const targetMinutes = 17 * 60 + 30; // 17:30
 
             const weeklyTarget = dailyGoalKm * 7;
@@ -1342,7 +1708,7 @@
                 routineEl.textContent = `Saat 17:30'u geçti! Akşam yürüyüşü vaktin geldi, çıkıp enerjini tazele 👟`;
             }
 
-            const dayOfWeek = now.getDay(); // 0 Pazar, 1 Pzt ... 6 Cmt
+            const dayOfWeek = now.getDay();
             const remainingDays = dayOfWeek === 0 ? 1 : (8 - dayOfWeek);
             if (remainingWeekly <= 0) {
                 compBadge.textContent = `Haftalık Hedef Tamamlandı! (${weeklyTotalKm.toFixed(1)} km) 🎉`;
@@ -1354,7 +1720,9 @@
             }
         }
 
-        // --- 7. EGZERSİZ TÜRLERİ İŞLEMLERİ (APPLE WATCH) ---
+        // =========================================================================
+        // 9. APPLE WATCH EGZERSİZ GÜNLÜĞÜ İŞLEMLERİ
+        // =========================================================================
         document.getElementById('exercise-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const typeId = document.getElementById('exercise-type-select').value;
@@ -1461,11 +1829,12 @@
                                 <span class="font-semibold text-xs truncate">${ex.name}</span>
                                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0">${dateLabel}</span>
                             </div>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                                ${ex.duration} dk • <span class="font-semibold text-rose-600 dark:text-rose-400">${ex.calories} kcal</span>
-                                ${ex.avgHeartRate ? ` • ❤️ ${ex.avgHeartRate} bpm` : ''}
-                                ${ex.note ? ` • ${ex.note}` : ''}
-                            </p>
+                            <div class="flex items-center flex-wrap gap-1.5 mt-1 text-[11px] tabular-nums">
+                                <span class="text-slate-500 dark:text-slate-400">${ex.duration} dk</span>
+                                <span class="px-1.5 py-0.5 rounded-md bg-rose-100/80 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 font-semibold text-[10px]">${ex.calories} kcal</span>
+                                ${ex.avgHeartRate ? `<span class="px-1.5 py-0.5 rounded-md bg-pink-100/80 dark:bg-pink-500/15 text-pink-700 dark:text-pink-300 font-medium text-[10px]">❤️ ${ex.avgHeartRate} bpm</span>` : ''}
+                                ${ex.note ? `<span class="text-slate-400 truncate">• ${ex.note}</span>` : ''}
+                            </div>
                         </div>
                     </div>
                     <button type="button" onclick="deleteExercise('${ex.id}')" class="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition shrink-0" title="Sil">
@@ -1476,7 +1845,9 @@
             });
         }
 
-        // --- 8. KİLO TAKİBİ VE GRAFİK ---
+        // =========================================================================
+        // 10. KİLO TAKİBİ VE CHART.JS GRAFİĞİ
+        // =========================================================================
         document.getElementById('weight-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const weightVal = parseFloat(document.getElementById('weight-input').value);
@@ -1515,13 +1886,13 @@
             const badge = document.getElementById('weight-diff-badge');
             if (weights.length === 1) {
                 badge.textContent = `Başlangıç: ${first.weight.toFixed(1)} kg`;
-                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0';
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0 tabular-nums';
             } else if (diff < 0) {
                 badge.textContent = `${diff} kg değişim 🎉`;
-                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 shrink-0';
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 shrink-0 tabular-nums';
             } else if (diff > 0) {
                 badge.textContent = `+${diff} kg değişim`;
-                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 shrink-0';
+                badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 shrink-0 tabular-nums';
             } else {
                 badge.textContent = `Sabit (${latest.weight.toFixed(1)} kg)`;
             }
@@ -1549,7 +1920,7 @@
                             label: 'Kilo (kg)',
                             data: dataPoints,
                             borderColor: '#f59e0b',
-                            backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                            backgroundColor: 'rgba(245, 158, 11, 0.14)',
                             borderWidth: 3,
                             pointBackgroundColor: '#f59e0b',
                             pointRadius: 4,
@@ -1576,7 +1947,7 @@
                             display: true,
                             labels: {
                                 color: isDark ? '#cbd5e1' : '#475569',
-                                font: { size: 11, family: 'Inter' },
+                                font: { size: 11, family: 'Inter', weight: '600' },
                                 boxWidth: 12
                             }
                         },
@@ -1600,7 +1971,9 @@
             });
         }
 
-        // --- 8.5 GÜNLÜK ADIM & EGZERSİZ ÇİZGİ GRAFİĞİ ---
+        // =========================================================================
+        // 11. GÜNLÜK ADIM & EGZERSİZ ÇİZGİ GRAFİĞİ (DUAL AXIS)
+        // =========================================================================
         function setActivityChartRange(days) {
             activityChartDays = days;
             [7, 14, 30].forEach(d => {
@@ -1641,11 +2014,7 @@
                 const names = dayExercises.map(ex => ex.name).join(', ');
 
                 exerciseMinutesData.push(totalMins);
-                exerciseDetailsByDay.push({
-                    mins: totalMins,
-                    cals: totalCals,
-                    names: names
-                });
+                exerciseDetailsByDay.push({ mins: totalMins, cals: totalCals, names: names });
             }
 
             if (activityLineChartInstance) {
@@ -1758,7 +2127,9 @@
             });
         }
 
-        // --- 9. MOTİVASYON SKORU, XP/SEVİYE, ROZETLER VE MESAFE YOLCULUĞU ---
+        // =========================================================================
+        // 12. MOTİVASYON SKORU, XP/SEVİYE, ROZETLER VE MESAFE YOLCULUĞU
+        // =========================================================================
         function renderMotivationAndBadges() {
             document.getElementById('motivation-quote').textContent = `"${MOTIVATION_QUOTES[appState.quoteIndex]}"`;
             document.getElementById('streak-days').textContent = appState.streak.count;
@@ -1785,8 +2156,13 @@
             });
             const totalXP = Math.round((allTimeKm * 50) + (appState.exercises.length * 100) + (appState.water.ml / 20));
             const userLevel = Math.floor(totalXP / 500) + 1;
+            const xpInCurrentLevel = totalXP % 500;
+            const xpPct = Math.round((xpInCurrentLevel / 500) * 100);
+
             document.getElementById('user-xp').textContent = totalXP.toLocaleString('tr-TR');
             document.getElementById('user-level').textContent = userLevel;
+            document.getElementById('xp-progress-bar').style.width = `${xpPct}%`;
+            document.getElementById('xp-next-level-label').textContent = `Sonraki seviye: ${500 - xpInCurrentLevel} XP`;
 
             // Rozetler
             const badges = [
@@ -1828,8 +2204,8 @@
             badges.forEach(b => {
                 const el = document.createElement('div');
                 el.className = `p-2 rounded-xl border text-center transition flex flex-col items-center justify-center gap-1 ${
-                    b.unlocked 
-                        ? 'bg-amber-50/80 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/30 shadow-sm' 
+                    b.unlocked
+                        ? 'bg-amber-50/80 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/30 shadow-sm'
                         : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200/60 dark:border-slate-800 opacity-45 grayscale'
                 }`;
                 el.title = `${b.title}: ${b.desc}`;
@@ -1874,8 +2250,8 @@
 
                 const card = document.createElement('div');
                 card.className = `p-3.5 rounded-xl border transition flex flex-col justify-between gap-2 ${
-                    done 
-                        ? 'bg-cyan-50/70 dark:bg-cyan-500/10 border-cyan-300 dark:border-cyan-500/30' 
+                    done
+                        ? 'bg-cyan-50/70 dark:bg-cyan-500/10 border-cyan-300 dark:border-cyan-500/30'
                         : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-800'
                 }`;
                 card.innerHTML = `
@@ -1887,7 +2263,7 @@
                                 <p class="text-[10px] text-slate-500 dark:text-slate-400">${m.desc}</p>
                             </div>
                         </div>
-                        <span class="text-[11px] font-extrabold ${done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'} shrink-0">
+                        <span class="text-[11px] font-extrabold tabular-nums ${done ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'} shrink-0">
                             ${done ? '✓' : `%${pct}`}
                         </span>
                     </div>
@@ -1895,7 +2271,7 @@
                         <div class="w-full h-2 bg-slate-200/80 dark:bg-slate-700 rounded-full overflow-hidden">
                             <div class="h-full ${done ? 'bg-emerald-500' : 'bg-cyan-500'} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
                         </div>
-                        <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-medium">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1 font-medium tabular-nums">
                             <span>${Math.min(allTimeKm, m.km).toFixed(1)} km</span>
                             <span>${m.km} km</span>
                         </div>
@@ -1905,7 +2281,9 @@
             });
         }
 
-        // --- 10. HEDEF AYARLARI VE VERİ YÖNETİMİ ---
+        // =========================================================================
+        // 13. HEDEF AYARLARI VE VERİ YÖNETİMİ
+        // =========================================================================
         document.getElementById('goals-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const heightMeters = parseFloat(document.getElementById('goal-height-input').value);
@@ -1974,8 +2352,11 @@
             location.reload();
         }
 
-        // --- 11. ANA RENDER VE BAŞLATMA ---
+        // =========================================================================
+        // 14. ANA RENDER VE BAŞLATMA
+        // =========================================================================
         function renderAll() {
+            renderExecutiveKPIs();
             renderWater();
             renderWeeklyWalk();
             renderExercises();
