@@ -2,7 +2,7 @@
 <html lang="tr" class="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>FitRitim - Kişisel Sağlık & Spor</title>
     <meta name="application-name" content="FitRitim">
     <meta name="apple-mobile-web-app-title" content="FitRitim">
@@ -36,6 +36,17 @@
         body {
             font-family: 'Inter', sans-serif;
             transition: background-color 0.25s ease, color 0.25s ease;
+            padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+        }
+        @media (min-width: 768px) {
+            body { padding-bottom: 0; }
+        }
+        header {
+            padding-top: env(safe-area-inset-top);
+        }
+        nav.fixed.bottom-0 {
+            padding-bottom: env(safe-area-inset-bottom);
+            height: calc(4rem + env(safe-area-inset-bottom));
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -67,7 +78,7 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col pb-20 md:pb-0">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
 
     <!-- Konfeti Canvas -->
     <canvas id="confetti-canvas"></canvas>
@@ -167,13 +178,13 @@
         </div>
     </header>
 
-    <!-- Tarayıcı Bildirim Durumu Uyarı Şeridi -->
+    <!-- Bildirim Durumu Uyarı Şeridi -->
     <div id="notification-status-banner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         <div id="notification-banner-box" class="rounded-xl p-3.5 border flex items-start sm:items-center justify-between gap-3 text-xs">
             <div class="flex items-start sm:items-center gap-2.5">
                 <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 sm:mt-0"></i>
                 <div>
-                    <strong id="notification-banner-title" class="font-bold block sm:inline">Tarayıcı Bildirimi Kapalı</strong>
+                    <strong id="notification-banner-title" class="font-bold block sm:inline">Bildirim Kapalı</strong>
                     <span id="notification-banner-desc" class="opacity-90 sm:ml-1.5"></span>
                 </div>
             </div>
@@ -603,7 +614,6 @@
     <!-- =================================================================== -->
     <main id="page-diet" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        <!-- Üst Diyet Özeti ve Tarih Seçici -->
         <section class="rounded-2xl bg-gradient-to-br from-teal-600 via-emerald-600 to-green-700 text-white p-6 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2 mb-1.5">
@@ -673,7 +683,7 @@
             </div>
         </section>
 
-        <!-- 09:00 KAHVALTI (3 OPSİYON) -->
+        <!-- 09:00 KAHVALTI -->
         <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div class="flex items-center gap-2.5">
@@ -688,10 +698,10 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="diet-breakfast-grid"></div>
         </section>
 
-        <!-- ARA ÖĞÜNLER (12:30 - 15:00 - 17:00) -->
+        <!-- ARA ÖĞÜNLER -->
         <section class="grid grid-cols-1 md:grid-cols-3 gap-4" id="diet-snacks-grid"></section>
 
-        <!-- 20:00 AKŞAM YEMEĞİ (3 OPSİYON) -->
+        <!-- 20:00 AKŞAM YEMEĞİ -->
         <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div class="flex items-center gap-2.5">
@@ -706,7 +716,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="diet-dinner-grid"></div>
         </section>
 
-        <!-- Günlük Diyet Notu / Kaçamak Takibi -->
+        <!-- Günlük Diyet Notu -->
         <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
             <div class="flex items-center justify-between mb-2">
                 <h3 class="font-bold text-sm flex items-center gap-2">
@@ -781,7 +791,7 @@
             </div>
         </section>
 
-        <!-- 3. Ara Kilo Durakları (Her 2 kg) & Haftalık Mini Görevler -->
+        <!-- 3. Ara Kilo Durakları & Haftalık Mini Görevler -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
                 <div class="flex items-center justify-between mb-4">
@@ -810,9 +820,8 @@
             </div>
         </section>
 
-        <!-- 4. Vücut Ölçüleri (Mezura) & Uyku/Enerji Skoru -->
+        <!-- 4. Vücut Ölçüleri & Uyku/Enerji -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Vücut Ölçüleri -->
             <div class="lg:col-span-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
                 <div>
                     <h3 class="font-bold text-base flex items-center gap-2 mb-1">
@@ -841,7 +850,6 @@
                 <div id="measurements-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- Hızlı Uyku & Enerji Skoru -->
             <div class="lg:col-span-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-1">
@@ -930,7 +938,7 @@
     </nav>
 
     <footer class="border-t border-slate-200/80 dark:border-slate-800 py-4 px-4 text-center text-xs text-slate-400">
-        FitRitim • Verileriniz tarayıcınızın yerel hafızasında (LocalStorage) güvenle saklanır.
+        FitRitim • Verileriniz cihazınızda (LocalStorage) güvenle saklanır.
     </footer>
 
     <!-- MODAL 1: Hedefler & Profil Modalı -->
@@ -1021,7 +1029,7 @@
                 </button>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
-                Tüm verileriniz tarayıcınızda saklanır. JSON olarak dışa aktarabilir veya geri yükleyebilirsiniz.
+                Tüm verileriniz cihazınızda saklanır. JSON olarak dışa aktarabilir veya geri yükleyebilirsiniz.
             </p>
             <div class="space-y-3">
                 <button type="button" onclick="exportData()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition">
@@ -1045,6 +1053,7 @@
         // 1. SABİTLER VE DİYET PLANI
         // =====================================================================
         const STORAGE_KEY = 'fitritim_health_tracker_v2';
+        const WATER_NOTIF_BASE_ID = 1000;
 
         const MOTIVATION_QUOTES = [
             "Küçük adımlar, her gün tekrarlandığında büyük değişimlere dönüşür.",
@@ -1460,11 +1469,30 @@
         function openDataModal() { openModal('data-modal'); }
 
         // =====================================================================
-        // 5. TARAYICI BİLDİRİM YÖNETİMİ & SU TAKİBİ
+        // 5. CAPACITOR (iOS) + WEB HİBRİT BİLDİRİM YÖNETİMİ & SU TAKİBİ
         // =====================================================================
-        function getNotificationStatus() {
+        function isNativeCapacitor() {
+            return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+        }
+
+        function getLocalNotificationsPlugin() {
+            return window.Capacitor?.Plugins?.LocalNotifications || null;
+        }
+
+        async function getNotificationStatus() {
+            const plugin = getLocalNotificationsPlugin();
+            if (isNativeCapacitor() && plugin) {
+                try {
+                    const res = await plugin.checkPermissions();
+                    if (res.display === 'granted') return 'granted';
+                    if (res.display === 'denied') return 'denied';
+                    return 'default';
+                } catch (e) {
+                    return 'unsupported';
+                }
+            }
             if (!('Notification' in window)) return 'unsupported';
-            return Notification.permission; // 'granted' | 'denied' | 'default'
+            return Notification.permission;
         }
 
         function dismissNotificationBanner() {
@@ -1472,7 +1500,7 @@
             document.getElementById('notification-status-banner').classList.add('hidden');
         }
 
-        function updateWaterReminderUI() {
+        async function updateWaterReminderUI() {
             const btn = document.getElementById('water-reminder-btn');
             const label = document.getElementById('water-reminder-label');
             const icon = document.getElementById('water-bell-icon');
@@ -1482,7 +1510,7 @@
             const bannerDesc = document.getElementById('notification-banner-desc');
             if (!btn || !label || !icon) return;
 
-            const status = getNotificationStatus();
+            const status = await getNotificationStatus();
             const isEnabled = appState.waterReminder.enabled;
             const mins = appState.waterReminder.intervalMinutes || 60;
 
@@ -1493,18 +1521,20 @@
                 if (!notifBannerDismissed) {
                     banner.classList.remove('hidden');
                     bannerBox.className = 'rounded-xl p-3.5 border flex items-start sm:items-center justify-between gap-3 text-xs bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-200';
-                    bannerTitle.textContent = 'Tarayıcıda Bildirim Desteği Yok:';
-                    bannerDesc.textContent = 'Bu tarayıcı masaüstü bildirimlerini desteklemiyor. Hatırlatmalar sayfa içi sesli kart ile çalışmaya devam eder.';
+                    bannerTitle.textContent = 'Bildirim Desteği Yok:';
+                    bannerDesc.textContent = 'Bu ortamda yerel bildirim desteklenmiyor. Hatırlatmalar sayfa içi sesli kart ile çalışır.';
                 }
             } else if (status === 'denied') {
                 btn.className = 'h-10 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 transition flex items-center gap-1.5 text-xs font-semibold shrink-0';
-                label.textContent = isEnabled ? `İzin Yok (Sayfa İçi)` : 'İzin Verilmedi';
+                label.textContent = isEnabled ? 'İzin Yok (Sayfa İçi)' : 'İzin Verilmedi';
                 icon.setAttribute('data-lucide', 'bell-off');
                 if (!notifBannerDismissed) {
                     banner.classList.remove('hidden');
                     bannerBox.className = 'rounded-xl p-3.5 border flex items-start sm:items-center justify-between gap-3 text-xs bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200';
                     bannerTitle.textContent = 'Bildirim İzni Verilmedi:';
-                    bannerDesc.textContent = 'Tarayıcı adres çubuğundaki kilit/ayar simgesinden Bildirimler iznini açabilirsiniz. Şimdilik sayfa içi sesli hatırlatma kullanılır.';
+                    bannerDesc.textContent = isNativeCapacitor()
+                        ? 'iPhone Ayarlar > FitRitim > Bildirimler bölümünden izni açabilirsiniz.'
+                        : 'Tarayıcı adres çubuğundaki ayar simgesinden Bildirimler iznini açabilirsiniz.';
                 }
             } else if (isEnabled) {
                 banner.classList.add('hidden');
@@ -1516,6 +1546,55 @@
                 btn.className = 'h-10 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-500/30 transition flex items-center gap-1.5 text-xs font-semibold shrink-0';
                 label.textContent = 'Su Bildirimi: Kapalı';
                 icon.setAttribute('data-lucide', 'bell');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function cancelNativeWaterNotifications() {
+            const plugin = getLocalNotificationsPlugin();
+            if (!isNativeCapacitor() || !plugin) return;
+            try {
+                const pending = await plugin.getPending();
+                const waterNotifs = (pending.notifications || []).filter(n => n.id >= WATER_NOTIF_BASE_ID && n.id < WATER_NOTIF_BASE_ID + 100);
+                if (waterNotifs.length > 0) {
+                    await plugin.cancel({ notifications: waterNotifs.map(n => ({ id: n.id })) });
+                }
+            } catch (e) {
+                console.error('Yerel bildirim iptal hatası:', e);
+            }
+        }
+
+        async function scheduleNativeWaterNotifications(intervalMinutes) {
+            const plugin = getLocalNotificationsPlugin();
+            if (!isNativeCapacitor() || !plugin) return;
+            await cancelNativeWaterNotifications();
+
+            const notifications = [];
+            let currentMins = 9 * 60;      // 09:00
+            const endMins = 22 * 60;       // 22:00
+            let idx = 0;
+
+            while (currentMins <= endMins && idx < 40) {
+                const hour = Math.floor(currentMins / 60);
+                const minute = currentMins % 60;
+                notifications.push({
+                    id: WATER_NOTIF_BASE_ID + idx,
+                    title: 'Su İçme Vakti! 💧',
+                    body: `Günlük ${appState.goals.waterLiters.toFixed(2)} L hedefin için şimdi bir bardak (+240 ml) su içmeye ne dersin?`,
+                    schedule: {
+                        on: { hour, minute },
+                        repeats: true,
+                        allowWhileIdle: true
+                    }
+                });
+                currentMins += intervalMinutes;
+                idx++;
+            }
+
+            try {
+                await plugin.schedule({ notifications });
+            } catch (e) {
+                console.error('iOS yerel bildirim planlama hatası:', e);
             }
         }
 
@@ -1554,7 +1633,7 @@
             dismissInAppReminder();
         }
 
-        function triggerWaterNotification(isTest = false) {
+        async function triggerWaterNotification(isTest = false) {
             const goalMl = appState.goals.waterLiters * 1000;
             const remainingLiters = Math.max(0, (goalMl - appState.water.ml) / 1000).toFixed(2);
             if (!isTest && appState.water.ml >= goalMl) return;
@@ -1567,7 +1646,24 @@
 
             showInAppReminder(title, body);
 
-            const status = getNotificationStatus();
+            const plugin = getLocalNotificationsPlugin();
+            if (isNativeCapacitor() && plugin) {
+                const status = await getNotificationStatus();
+                if (status === 'granted') {
+                    await plugin.schedule({
+                        notifications: [{
+                            id: 999,
+                            title,
+                            body,
+                            schedule: { at: new Date(Date.now() + 2000) }
+                        }]
+                    });
+                    if (isTest) showToast('iOS test bildirimi 2 saniye içinde gelecek.', 'info');
+                }
+                return;
+            }
+
+            const status = await getNotificationStatus();
             if (status === 'granted') {
                 try {
                     new Notification(title, { body, icon: generatedLogoPngUrl || undefined });
@@ -1579,48 +1675,69 @@
             }
         }
 
-        function sendTestWaterNotification() {
-            const status = getNotificationStatus();
+        async function sendTestWaterNotification() {
+            notifBannerDismissed = false;
+            const plugin = getLocalNotificationsPlugin();
+            const status = await getNotificationStatus();
+
             if (status === 'default') {
-                Notification.requestPermission().then(() => {
-                    notifBannerDismissed = false;
-                    updateWaterReminderUI();
-                    triggerWaterNotification(true);
-                });
-            } else {
-                notifBannerDismissed = false;
-                updateWaterReminderUI();
-                triggerWaterNotification(true);
+                if (isNativeCapacitor() && plugin) {
+                    await plugin.requestPermissions();
+                } else if ('Notification' in window) {
+                    await Notification.requestPermission();
+                }
             }
+            await updateWaterReminderUI();
+            await triggerWaterNotification(true);
         }
 
-        function startWaterReminderScheduler() {
+        async function startWaterReminderScheduler() {
             if (waterReminderTimer) {
                 clearInterval(waterReminderTimer);
                 waterReminderTimer = null;
             }
-            if (appState.waterReminder.enabled) {
-                const mins = appState.waterReminder.intervalMinutes || 60;
+
+            const mins = appState.waterReminder.intervalMinutes || 60;
+
+            if (isNativeCapacitor()) {
+                if (appState.waterReminder.enabled) {
+                    await scheduleNativeWaterNotifications(mins);
+                } else {
+                    await cancelNativeWaterNotifications();
+                }
+            } else if (appState.waterReminder.enabled) {
                 waterReminderTimer = setInterval(() => triggerWaterNotification(false), mins * 60 * 1000);
             }
-            updateWaterReminderUI();
+
+            await updateWaterReminderUI();
         }
 
         async function toggleWaterReminder() {
             notifBannerDismissed = false;
+            const plugin = getLocalNotificationsPlugin();
+
             if (!appState.waterReminder.enabled) {
-                const status = getNotificationStatus();
-                if (status === 'unsupported') {
-                    showToast('Tarayıcıda bildirim yok. Sayfa içi sesli hatırlatma açıldı.', 'warning');
+                const status = await getNotificationStatus();
+                if (status === 'default') {
+                    if (isNativeCapacitor() && plugin) {
+                        const res = await plugin.requestPermissions();
+                        if (res.display !== 'granted') {
+                            showToast('iOS bildirim izni verilmedi. Sayfa içi hatırlatma aktif.', 'warning');
+                        } else {
+                            showToast(`iOS su hatırlatıcısı kuruldu (09:00-22:00 arası her ${appState.waterReminder.intervalMinutes} dk).`, 'success');
+                        }
+                    } else if ('Notification' in window) {
+                        const perm = await Notification.requestPermission();
+                        if (perm !== 'granted') {
+                            showToast('Bildirim izni verilmedi. Sayfa içi hatırlatma aktif.', 'warning');
+                        } else {
+                            showToast(`Su hatırlatıcısı açıldı (${appState.waterReminder.intervalMinutes} dk).`, 'success');
+                        }
+                    }
                 } else if (status === 'denied') {
                     showToast('Bildirim izni verilmedi. Sayfa içi sesli hatırlatma açıldı.', 'warning');
-                } else if (status === 'default') {
-                    const perm = await Notification.requestPermission();
-                    if (perm !== 'granted') {
-                        showToast('Bildirim izni verilmedi. Sayfa içi sesli hatırlatma aktif.', 'warning');
-                    } else {
-                        showToast(`Masaüstü su hatırlatıcısı açıldı (${appState.waterReminder.intervalMinutes} dk).`, 'success');
-                    }
+                } else if (status === 'unsupported') {
+                    showToast('Bildirim desteği yok. Sayfa içi sesli hatırlatma açıldı.', 'warning');
                 } else {
                     showToast(`Su hatırlatıcısı açıldı (${appState.waterReminder.intervalMinutes} dk).`, 'success');
                 }
@@ -1631,7 +1748,7 @@
                 showToast('Su hatırlatıcısı kapatıldı.', 'info');
             }
             saveState();
-            startWaterReminderScheduler();
+            await startWaterReminderScheduler();
         }
 
         function addWater(amountMl) {
@@ -1679,11 +1796,9 @@
             document.getElementById('water-percent-label').textContent = `%${percent}`;
             document.getElementById('water-fill-visual').style.height = `${percent}%`;
 
-            // KPI Şeridi senkronizasyonu
             document.getElementById('kpi-water').textContent = currentLiters;
             document.getElementById('kpi-water-goal').textContent = goalLiters.toFixed(2);
 
-            // Diyet Sayfası Su Kartı senkronizasyonu
             document.getElementById('diet-water-profile-badge').textContent = profileBadgeText;
             document.getElementById('diet-water-current').textContent = `${currentLiters} L`;
             document.getElementById('diet-water-goal').textContent = `${goalLiters.toFixed(2)} L`;
@@ -1804,7 +1919,6 @@
             document.getElementById('weekly-walk-total').textContent = `${totalKm.toFixed(1)} km`;
             document.getElementById('weekly-steps-total').textContent = totalSteps.toLocaleString('tr-TR');
 
-            // Bu haftanın KPI değeri
             const thisWeekDays = getWeekDates(0);
             const thisWeekKm = thisWeekDays.reduce((s, d) => s + (appState.walkHistory[d.dateStr]?.km || 0), 0);
             document.getElementById('kpi-walk').textContent = `${thisWeekKm.toFixed(1)} km`;
@@ -1932,7 +2046,6 @@
             document.getElementById('current-weight-display').textContent = `${latest.weight.toFixed(1)} kg`;
             document.getElementById('target-weight-display').textContent = `${target.toFixed(1)} kg`;
 
-            // BMI Hesapla
             const h = appState.profile.heightMeters || 2.03;
             const bmi = latest.weight / (h * h);
             document.getElementById('kpi-bmi').textContent = bmi.toFixed(1);
@@ -2250,7 +2363,7 @@
             if (!d) return 0;
             const totalSnackItems = DIET_PLAN.snacks.reduce((s, sn) => s + sn.items.length, 0);
             const doneSnackItems = Object.values(d.snacks || {}).filter(Boolean).length;
-            const totalUnits = 2 + totalSnackItems; // 1 kahvaltı + 1 akşam + ara öğün maddeleri
+            const totalUnits = 2 + totalSnackItems;
             const doneUnits = (d.breakfast ? 1 : 0) + (d.dinner ? 1 : 0) + doneSnackItems;
             return Math.round((doneUnits / totalUnits) * 100);
         }
@@ -2331,7 +2444,6 @@
             const score = computeDietScore(selectedDietDate);
             document.getElementById('diet-daily-score').textContent = `%${score}`;
 
-            // Seçili tarihin haftasındaki kotaları say
             const weekOffset = getWeekOffsetForDate(selectedDietDate);
             const weekDays = getWeekDates(weekOffset);
             const counts = {};
@@ -2345,7 +2457,6 @@
 
             document.getElementById('diet-walk-sync-text').textContent = `Bu hafta: ${activeWalkDays}/3 gün yürüyüş yapıldı`;
 
-            // Kahvaltı Opsiyonları
             const bfGrid = document.getElementById('diet-breakfast-grid');
             bfGrid.innerHTML = '';
             document.getElementById('diet-breakfast-status').textContent = dayData.breakfast ? 'Seçildi ✓' : 'Seçilmedi';
@@ -2383,7 +2494,6 @@
                 bfGrid.appendChild(card);
             });
 
-            // Ara Öğünler
             const snGrid = document.getElementById('diet-snacks-grid');
             snGrid.innerHTML = '';
             DIET_PLAN.snacks.forEach(sn => {
@@ -2423,7 +2533,6 @@
                 snGrid.appendChild(card);
             });
 
-            // Akşam Yemeği Opsiyonları
             const dnGrid = document.getElementById('diet-dinner-grid');
             dnGrid.innerHTML = '';
             document.getElementById('diet-dinner-status').textContent = dayData.dinner ? 'Seçildi ✓' : 'Seçilmedi';
@@ -2503,7 +2612,6 @@
             const weekDays = getWeekDates(0);
             document.getElementById('report-week-label').textContent = `${weekDays[0].shortDate} - ${weekDays[6].shortDate}`;
 
-            // 1. Haftalık Karne
             let weekWaterMl = 0, weekWalkKm = 0, dietDaysCount = 0, dietScoreSum = 0, waterGoalDays = 0, diet80Days = 0;
             const goalWaterMl = appState.goals.waterLiters * 1000;
             const weekDateSet = new Set(weekDays.map(d => d.dateStr));
@@ -2534,7 +2642,6 @@
             document.getElementById('rep-cals').textContent = `${weekCals.toLocaleString('tr-TR')} kcal`;
             document.getElementById('rep-weight').textContent = `${wDiff > 0 ? '+' : ''}${wDiff} kg`;
 
-            // 2. 12 Haftalık Alışkanlık Isı Haritası (84 gün)
             const heatmap = document.getElementById('habit-heatmap-grid');
             heatmap.innerHTML = '';
             const now = new Date();
@@ -2561,7 +2668,6 @@
                 heatmap.appendChild(cell);
             }
 
-            // 3. Ara Kilo Durakları (Her 2 kg)
             const stopsList = document.getElementById('weight-stops-list');
             stopsList.innerHTML = '';
             const startW = firstW;
@@ -2594,7 +2700,6 @@
                 stopsList.appendChild(row);
             });
 
-            // 4. Haftalık Mini Görevler
             const challenges = [
                 { title: 'Su Disiplini', desc: 'Bu hafta 3 gün su hedefine ulaş', current: waterGoalDays, target: 3, unit: 'gün', color: 'bg-blue-500' },
                 { title: 'Kalori Avcısı', desc: 'Bu hafta toplam 2.000 kcal aktif kalori yak', current: weekCals, target: 2000, unit: 'kcal', color: 'bg-rose-500' },
@@ -2622,7 +2727,6 @@
                 chList.appendChild(el);
             });
 
-            // 5. Vücut Ölçüleri Listesi
             const mList = document.getElementById('measurements-list');
             mList.innerHTML = '';
             if (appState.measurements.length === 0) {
@@ -2648,7 +2752,6 @@
                 });
             }
 
-            // 6. Uyku & Enerji Geçmişi
             selectEnergyScore(selectedEnergyRating);
             const sleepEntries = Object.entries(appState.sleepHistory).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
             const avgSleep = sleepEntries.length > 0 ? (sleepEntries.reduce((s, [, v]) => s + v.hours, 0) / sleepEntries.length).toFixed(1) : '-';
@@ -2671,7 +2774,6 @@
                 });
             }
 
-            // 7. Kişisel Ödül Listesi
             const rGrid = document.getElementById('rewards-grid');
             rGrid.innerHTML = '';
             const totalXP = getTotalXP();
@@ -2843,7 +2945,6 @@
             document.getElementById('exercise-date-input').value = today;
             document.getElementById('diet-date-input').value = today;
 
-            // Form Event Listener'ları
             document.getElementById('walk-form').addEventListener('submit', e => {
                 e.preventDefault();
                 const dateStr = document.getElementById('walk-date-input').value;
@@ -2929,7 +3030,7 @@
                 showToast(`Kilo (${weightVal} kg) kaydedildi! Yeni su hedefin: ${newWater.toFixed(2)} L`, 'success');
             });
 
-            document.getElementById('goals-form').addEventListener('submit', e => {
+            document.getElementById('goals-form').addEventListener('submit', async e => {
                 e.preventDefault();
                 const h = parseFloat(document.getElementById('goal-height-input').value);
                 const tw = parseFloat(document.getElementById('goal-weight-input').value);
@@ -2943,7 +3044,7 @@
                 appState.waterReminder.intervalMinutes = iv;
                 closeModal('goals-modal');
                 saveState();
-                startWaterReminderScheduler();
+                await startWaterReminderScheduler();
                 showToast('Profil ve hedefleriniz güncellendi! 🎯', 'success');
             });
 
