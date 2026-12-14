@@ -696,7 +696,7 @@
         <!-- SAYFA 2: DİYET LİSTESİ (BESLENME & ÖĞÜN TAKİBİ) -->
         <div id="page-diet" class="hidden space-y-6">
 
-            <!-- Üst Bar: Tarih Seçici & Günlük Diyet Uyum Kartı -->
+            <!-- Üst Bar: Tarih Seçici & Günlük Diyet Uyum / Yürüyüş Senkronizasyonu -->
             <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <!-- Tarih Navigasyonu (5 Kolon) -->
                 <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-4">
@@ -726,7 +726,7 @@
                     </div>
                 </div>
 
-                <!-- Günlük Uyum & Senkronize Kurallar Kartı (7 Kolon) -->
+                <!-- Günlük Uyum & Haftalık Yürüyüş Senkronizasyonu (7 Kolon) -->
                 <div class="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-4">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
@@ -738,23 +738,73 @@
                         </div>
                     </div>
 
-                    <!-- Diyet Yan Kuralları (Su & Yürüyüş Canlı Senkronizasyon) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-500/10 border border-blue-200/60 dark:border-blue-500/20">
-                            <div class="flex items-center gap-2 text-xs font-medium text-blue-800 dark:text-blue-200">
-                                <i data-lucide="droplets" class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0"></i>
-                                <span>Diyet Su Kuralı (3+ L)</span>
-                            </div>
-                            <span id="diet-sync-water" class="text-xs font-bold text-blue-700 dark:text-blue-300 tabular-nums">0.00 / 3.0 L</span>
-                        </div>
+                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
                         <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/60 dark:border-emerald-500/20">
                             <div class="flex items-center gap-2 text-xs font-medium text-emerald-800 dark:text-emerald-200">
                                 <i data-lucide="footprints" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
-                                <span>Yürüyüş (3 Gün • 1 Saat)</span>
+                                <span>Haftalık Yürüyüş Kuralı (3 Gün • 1 Saat)</span>
                             </div>
                             <span id="diet-sync-walk" class="text-xs font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">0 / 3 Gün</span>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- SENKRONİZE GÜNLÜK SU TAKİBİ KARTI (Genel Bakış ile Birebir Aynı Hedef & Veri) -->
+            <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm stat-card">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="droplets" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h2 class="font-bold text-base">Günlük Su Takibi</h2>
+                                <span id="diet-water-profile-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 tabular-nums">110.0 kg / 2.03 m</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                                Dinamik Hedef: <span id="diet-water-goal-text" class="font-semibold text-slate-700 dark:text-slate-200">4.00</span> L (<span id="diet-water-glass-goal">17</span> bardak)
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="text-right tabular-nums mr-1">
+                            <div class="flex items-baseline justify-end gap-1">
+                                <span id="diet-water-current-liters" class="text-xl font-extrabold text-blue-600 dark:text-blue-400">0.00</span>
+                                <span class="text-xs font-medium text-slate-500">L</span>
+                                <span id="diet-water-percent-label" class="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 ml-1">%0</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                Kalan: <strong id="diet-water-remaining-liters" class="text-slate-700 dark:text-slate-300">4.00 L</strong>
+                            </p>
+                        </div>
+                        <button type="button" onclick="undoWater()" class="h-9 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold transition flex items-center gap-1" title="Geri Al (-240 ml)">
+                            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">-240 ml</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- İlerleme Çubuğu -->
+                <div class="w-full h-3 bg-blue-50 dark:bg-slate-800 rounded-full overflow-hidden mb-4 border border-blue-100 dark:border-slate-700/70">
+                    <div id="diet-water-progress-bar" class="h-full bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- Hızlı Su Ekleme Butonları -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" onclick="addWater(240)" class="py-2.5 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-blue-500/10 dark:hover:bg-blue-500/20 text-blue-700 dark:text-blue-300 font-semibold text-xs transition flex items-center justify-center gap-1.5 border border-blue-200/60 dark:border-blue-500/20 active:scale-95">
+                        <span class="tabular-nums">+240 ml</span>
+                        <span class="text-[10px] font-normal opacity-75 hidden sm:inline">(Ofis Bardağı)</span>
+                    </button>
+                    <button type="button" onclick="addWater(500)" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/20 active:scale-95">
+                        <span class="tabular-nums">+500 ml</span>
+                        <span class="text-[10px] font-normal opacity-90 hidden sm:inline">(1 Şişe)</span>
+                    </button>
+                    <button type="button" onclick="addWater(1000)" class="py-2.5 px-3 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-500/10 dark:hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 font-semibold text-xs transition flex items-center justify-center gap-1.5 border border-cyan-200/60 dark:border-cyan-500/20 active:scale-95">
+                        <span class="tabular-nums">+1.0 L</span>
+                        <span class="text-[10px] font-normal opacity-75 hidden sm:inline">(Büyük Matara)</span>
+                    </button>
                 </div>
             </section>
 
@@ -2801,31 +2851,59 @@
         function renderDietPage() {
             const dateInput = document.getElementById('diet-date-input');
             if (!dateInput) return;
+
+            // 1. Tarih, Günlük Veri, Haftalık Kotalar ve Günlük Uyum Özeti
             dateInput.value = selectedDietDate;
-
-            const dObj = parseLocalDate(selectedDietDate);
             const todayStr = getTodayStr();
-            const dayLabel = dObj.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
-            document.getElementById('diet-selected-day-label').textContent = selectedDietDate === todayStr ? `Bugün • ${dayLabel}` : dayLabel;
-
             const dayData = getDietDayData(selectedDietDate);
             const { counts, weekDays } = getWeeklyDietQuotaUsage(selectedDietDate);
 
-            // 1. Günlük Uyum Hesabı
-            const completedCount = [
-                dayData.breakfast.done,
-                dayData.snack1.done,
-                dayData.snack2.done,
-                dayData.snack3.done,
-                dayData.dinner.done
-            ].filter(Boolean).length;
-            const adherencePct = Math.round((completedCount / 5) * 100);
-            document.getElementById('diet-adherence-badge').textContent = `${completedCount}/5 Öğün (%${adherencePct})`;
-            document.getElementById('diet-adherence-bar').style.width = `${adherencePct}%`;
+            const selectedDateObj = parseLocalDate(selectedDietDate);
+            const dayLabelText = selectedDietDate === todayStr
+                ? `Bugün • ${selectedDateObj.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}`
+                : selectedDateObj.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const dayLabelEl = document.getElementById('diet-selected-day-label');
+            if (dayLabelEl) dayLabelEl.textContent = dayLabelText;
 
-            // 2. Canlı Senkronize Su ve Yürüyüş Kuralları
-            const waterL = (appState.water.ml / 1000).toFixed(2);
-            document.getElementById('diet-sync-water').textContent = `${waterL} / 3.0 L`;
+            const completedMealsCount = [
+                dayData.breakfast?.done,
+                dayData.snack1?.done,
+                dayData.snack2?.done,
+                dayData.snack3?.done,
+                dayData.dinner?.done
+            ].filter(Boolean).length;
+            const adherencePct = Math.round((completedMealsCount / 5) * 100);
+            const adherenceBadge = document.getElementById('diet-adherence-badge');
+            if (adherenceBadge) adherenceBadge.textContent = `${completedMealsCount}/5 Öğün (%${adherencePct})`;
+            const adherenceBar = document.getElementById('diet-adherence-bar');
+            if (adherenceBar) adherenceBar.style.width = `${adherencePct}%`;
+
+            // 2. Canlı Senkronize Su Takibi (Genel Bakış ile Birebir Aynı Dinamik Hedef) ve Yürüyüş Kuralları
+            const goalLiters = appState.goals.waterLiters;
+            const goalMl = goalLiters * 1000;
+            const currentMl = appState.water.ml;
+            const currentLiters = (currentMl / 1000).toFixed(2);
+            const remainingLiters = Math.max(0, (goalMl - currentMl) / 1000).toFixed(2);
+            const waterPct = Math.min(100, Math.round((currentMl / goalMl) * 100));
+            const totalGlasses = Math.ceil(goalMl / 240);
+            const latestWeight = appState.weights.length > 0 ? appState.weights[appState.weights.length - 1].weight : 110.0;
+            const heightM = appState.profile?.heightMeters || 2.03;
+
+            const dietProfileBadge = document.getElementById('diet-water-profile-badge');
+            if (dietProfileBadge) dietProfileBadge.textContent = `${latestWeight.toFixed(1)} kg / ${heightM.toFixed(2)} m`;
+            const dietGoalText = document.getElementById('diet-water-goal-text');
+            if (dietGoalText) dietGoalText.textContent = goalLiters.toFixed(2);
+            const dietGlassGoal = document.getElementById('diet-water-glass-goal');
+            if (dietGlassGoal) dietGlassGoal.textContent = totalGlasses;
+            const dietCurrentLiters = document.getElementById('diet-water-current-liters');
+            if (dietCurrentLiters) dietCurrentLiters.textContent = currentLiters;
+            const dietRemainingLiters = document.getElementById('diet-water-remaining-liters');
+            if (dietRemainingLiters) dietRemainingLiters.textContent = `${remainingLiters} L`;
+            const dietPercentLabel = document.getElementById('diet-water-percent-label');
+            if (dietPercentLabel) dietPercentLabel.textContent = `%${waterPct}`;
+            const dietProgressBar = document.getElementById('diet-water-progress-bar');
+            if (dietProgressBar) dietProgressBar.style.width = `${waterPct}%`;
+
             const walkDaysCount = weekDays.filter(d => (appState.walkHistory[d.dateStr]?.km || 0) > 0).length;
             document.getElementById('diet-sync-walk').textContent = `${walkDaysCount} / 3 Gün`;
 
